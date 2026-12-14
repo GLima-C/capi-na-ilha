@@ -21,13 +21,13 @@ function camTarget(){
  return{p:new THREE.Vector3(p.x*.45,9*Math.sqrt(wide),p.z*.35+13.5*wide),l:new THREE.Vector3(p.x*.45,.5,p.z*.35-1.5)};
 }
 function updPlay(dt){
- time+=dt;updPlats(dt);
+ time+=dt;if(window.__bot)window.__bot(dt);updPlats(dt);
  const T=D.type,lane=T==='side'||T==='climb';
  if(P.on&&P.gp&&!P.gp.gone){P.pos.x+=P.gp.dx;P.pos.y+=P.gp.dy;P.pos.z+=P.gp.dz}
- const sp=7,a=P.on?14:7,ix=inp.x,iz=lane?0:inp.z;
+ const sp=6,ix=inp.x,iz=inp.z,a=P.on?(ix||iz?14:26):8;// solta o direcional = para rápido (mais controle)
  P.vel.x+=(ix*sp-P.vel.x)*Math.min(1,a*dt);P.vel.z+=(iz*sp-P.vel.z)*Math.min(1,a*dt);
- if(P.on)P.coy=.1;else P.coy-=dt;
- if(inp.jq){inp.jq=false;P.jb=.15}
+ if(P.on)P.coy=.14;else P.coy-=dt;
+ if(inp.jq){inp.jq=false;P.jb=.2}
  if(P.jb>0){P.jb-=dt;if(P.coy>0){P.vel.y=12;P.coy=0;P.on=false;P.jb=0;P.boost=false;sfx('jump')}}
  if(inp.sq){inp.sq=false;if(P.spinCD<=0){P.spinT=.45;P.spinCD=.6;sfx('spin')}}
  if(inp.pq){inp.pq=false;pause();return}
@@ -35,12 +35,19 @@ function updPlay(dt){
  const prevY=P.pos.y,g=(P.vel.y>0&&(inp.jump||P.boost))?30:44;
  P.vel.y=Math.max(-26,P.vel.y-g*dt);if(P.vel.y<=0)P.boost=false;
  P.pos.addScaledVector(P.vel,dt);
- if(lane){P.pos.z=0;P.vel.z=0}
+ if(T==='boss'){const rr=Math.hypot(P.pos.x,P.pos.z);if(rr>9){P.pos.x*=9/rr;P.pos.z*=9/rr}}// arena do chefe tem borda: criança não cai
+ if(lane&&Math.abs(P.pos.z)>.6){P.pos.z=Math.sign(P.pos.z)*.6;P.vel.z=0}
  P.on=false;P.gp=null;
  for(const p of D.plats){if(p.gone)continue;
-  if(P.vel.y<=0&&inside(p,P.pos.x,P.pos.z,.2)&&prevY>=p.y-.06&&P.pos.y<=p.y){P.pos.y=p.y;P.vel.y=0;P.on=true;P.gp=p;break}}
+  if(P.vel.y<=0&&inside(p,P.pos.x,P.pos.z,.28)&&prevY>=p.y-.06&&P.pos.y<=p.y){P.pos.y=p.y;P.vel.y=0;P.on=true;P.gp=p;break}}
+ // Lados das plataformas são sólidos: a capivara não atravessa o terreno.
+ for(const p of D.plats){if(p.gone||p.circ||p.thin||p.cr||p.mv)continue;
+  if(P.pos.y<p.y-.06&&inside(p,P.pos.x,P.pos.z,.32)){
+   if(p.y-P.pos.y<.45&&P.vel.y<=6){P.pos.y=p.y;P.vel.y=0;P.on=true;P.gp=p;continue}
+   const ox=p.w/2+.32-Math.abs(P.pos.x-p.x),oz=p.d/2+.32-Math.abs(P.pos.z-p.z);
+   if(lane||ox<oz){P.pos.x+=P.pos.x<p.x?-ox:ox;P.vel.x=0}else{P.pos.z+=P.pos.z<p.z?-oz:oz;P.vel.z=0}}}
  for(const p of D.plats)if(p.solid&&P.pos.y<p.y-.1){const dx=P.pos.x-p.x,dz=P.pos.z-p.z,d=Math.hypot(dx,dz);if(d<p.r+.3){P.pos.x=p.x+dx/(d||1)*(p.r+.3);P.pos.z=p.z+dz/(d||1)*(p.r+.3)}}
- if(P.on&&P.gp.cr&&P.gp.ct<=0&&!P.gp.gone){P.gp.ct=.55;sfx('crate')}
+ if(P.on&&P.gp.cr&&P.gp.ct<=0&&!P.gp.gone){P.gp.ct=.85;sfx('crate')}
  const spin=P.spinT>0;
  for(const c of D.crates){if(!c.alive)continue;const dx=P.pos.x-c.x,dz=P.pos.z-c.z,top=c.y+.4;
   if(!c.b&&spin&&Math.hypot(dx,dz)<1.25&&Math.abs(P.pos.y+.4-c.y)<1.1){breakCrate(c);continue}
@@ -49,23 +56,23 @@ function updPlay(dt){
     if(c.b){P.pos.y=top;P.vel.y=18;P.boost=true;P.on=false;sfx('boing');c.m.scale.y=.6;setTimeout(()=>{c.m.scale.y=.8},120)}
     else{breakCrate(c);P.vel.y=10;P.on=false}}
    else if(P.pos.y<top-.12&&P.pos.y+1>c.y-.4){if(lane||Math.abs(dx)>Math.abs(dz))P.pos.x=c.x+(dx<0?-.66:.66);else P.pos.z=c.z+(dz<0?-.66:.66)}}}
- for(const s of D.spikes){const ph=(time+s.ph)%s.per,on=ph<s.per*.45,warn=ph>s.per*.85;s.c.scale.y+=((on?1:warn?.35:.08)-s.c.scale.y)*Math.min(1,dt*18);
+ for(const s of D.spikes){const ph=(time+s.ph)%s.per,on=ph<s.per*.35,warn=ph>s.per*.8;s.c.scale.y+=((on?1:warn?.35:.08)-s.c.scale.y)*Math.min(1,dt*18);
   if(on&&P.inv<=0&&Math.abs(P.pos.x-s.x)<s.w/2+.1&&Math.abs(P.pos.z-s.z)<s.d/2+.1&&P.pos.y>=s.y-.05&&P.pos.y<s.y+.6){hurt();return}}
  for(const e of D.ens){
   if(!e.alive){if(e.fly){e.vy-=30*dt;e.m.position.y+=e.vy*dt;e.m.position.x+=e.vx*dt;e.m.rotation.x+=10*dt;if(e.m.position.y<-8){e.fly=false;e.m.visible=false}}continue}
-  if(e.k==='hop'){const t=(time+e.ph)%e.per,up=t<1.3;e.y=up?e.by+12*t-9.2*t*t:e.by-1;e.m.visible=up;e.m.rotation.y=time*3}
+  if(e.k==='hop'){const t=(time+e.ph)%e.per,up=t<1.4;e.y=up?e.by+10*t-7.15*t*t:e.by-1;e.m.visible=up;e.m.rotation.y=time*3}
   else{const ph=time*e.sp+e.ph;const nx=e.bx+Math.sin(ph)*e.amp;const vx=Math.cos(ph);e.x=nx;
-   if(e.k==='fly'){e.y=e.by+1.3+Math.sin(time*2.5+e.ph)*.35;const w=e.m.userData.w;if(w){w[0].rotation.z=Math.sin(time*20)*.6;w[1].rotation.z=-Math.sin(time*20)*.6}}
+   if(e.k==='fly'){e.y=e.by+.75+Math.sin(time*2.5+e.ph)*.2;const w=e.m.userData.w;if(w){w[0].rotation.z=Math.sin(time*20)*.6;w[1].rotation.z=-Math.sin(time*20)*.6}}
    else e.y=e.by+Math.abs(Math.sin(time*12))*.06;
    e.m.rotation.y=vx>0?-PI/2:PI/2}
   e.m.position.set(e.x,e.y,e.z);
   if(e.k==='hop'&&!e.m.visible)continue;
   const cy=e.y+.35,dx=P.pos.x-e.x,dz=P.pos.z-e.z,d=Math.hypot(dx,dz),dyc=P.pos.y+.5-cy;
-  if(spin&&d<1.35&&Math.abs(dyc)<1.2)kill(e,true);
+  if(spin&&d<1.45&&Math.abs(dyc)<1.5)kill(e,true);
   else if(d<.85&&Math.abs(dyc)<.95){if(P.vel.y<0&&P.pos.y>cy-.1){kill(e,false);P.vel.y=10;P.on=false}else if(P.inv<=0){hurt();return}}
  }
  for(const f of D.fruits){if(!f.alive)continue;f.m.rotation.y+=dt*3;f.m.position.y=f.y+.75+Math.sin(time*3+f.ph)*.1;
-  if(Math.abs(P.pos.x-f.x)<.7&&Math.abs(P.pos.z-f.z)<.7&&Math.abs(P.pos.y+.5-(f.y+.75))<.9){f.alive=false;f.m.visible=false;gotFruit()}}
+  if(Math.abs(P.pos.x-f.x)<.7&&Math.abs(P.pos.z-f.z)<.8&&Math.abs(P.pos.y+.5-(f.y+.75))<.9){f.alive=false;f.m.visible=false;gotFruit()}}
  for(const c of D.cps){if(c.hit)continue;
   const ok=c.ax==='y'?(P.on&&Math.abs(P.pos.y-c.y)<.1&&Math.abs(P.pos.x-c.x)<c.w/2):c.ax==='x'?(P.pos.x>c.x&&P.pos.y>c.y-1):(P.pos.z<c.z&&Math.abs(P.pos.x-c.x)<c.w/2+1);
   if(ok){c.hit=true;respawn={x:c.x,y:c.y,z:c.z};c.flag.material=M(0xffc928);sfx('cp');banner('Ponto salvo!','',1)}}
@@ -113,13 +120,14 @@ function frame(now){
  updParts(dt);
  R.render(scene,cam);requestAnimationFrame(frame);
 }
-$('startBtn').addEventListener('click',()=>{
- try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}
- $('title').classList.add('hide');toHub();
-});
+function startGame(v){
+ try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)()}ac.resume()}catch(e){ac=null}
+ setChar(v);$('title').classList.add('hide');toHub();
+}
+$('startCapi').addEventListener('click',()=>startGame(0));$('startBia').addEventListener('click',()=>startGame(1));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
 lvG.visible=false;sea.position.y=-.55;cur=clamp(save.u-1,0,NODES-1);setSky(ISL[nodes[cur].isl],true);
 cam.position.set(nodes[cur].x,11,nodes[cur].z+13);cam.lookAt(nodes[cur].x,0,nodes[cur].z);capi.position.set(nodes[cur].x,.24,nodes[cur].z);refreshHub();
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-window.__capi={P,inp,save,startNode,toHub,get mode(){return mode},get D(){return D},get B(){return B},nodes,store};
+window.__capi={get time(){return time},P,inp,save,startNode,toHub,get mode(){return mode},get D(){return D},get B(){return B},nodes,store};

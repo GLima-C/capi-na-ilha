@@ -6,31 +6,32 @@ let mode='title',lives=4,fruitsGot=0,cratesBroken=0,respawn=null,time=0,bannerT=
 function hud(){$('hL').textContent=lives;$('hF').textContent=fruitsGot;$('hC').textContent=cratesBroken+'/'+(D?D.totalCrates:0);$('hCw').classList.toggle('hide',!D||D.type==='boss')}
 function banner(t,s,dur){$('bT').textContent=t;$('bS').textContent=s||'';$('banner').classList.add('on');bannerT=dur||2.2}
 function ui(m){$('hud').classList.toggle('hide',m!=='play');$('hubui').classList.toggle('hide',m!=='hub');$('ctl').classList.toggle('hide',m==='title');$('bossbar').classList.toggle('hide',!(m==='play'&&B))}
-function showMsg(t,p,a,fa,b,fb){$('mT').textContent=t;$('mP').textContent=p;$('mA').textContent=a;msgFn=fa;$('mB').classList.toggle('hide',!b);$('mB').textContent=b||'';msgFn2=fb||null;$('msg').classList.remove('hide');clearQ()}
+function showMsg(t,p,a,fa,b,fb,c,fc){$('mT').textContent=t;$('mP').textContent=p;$('mA').textContent=a;msgFn=fa;$('mB').classList.toggle('hide',!b);$('mB').textContent=b||'';msgFn2=fb||null;$('mC').classList.toggle('hide',!c);$('mC').textContent=c||'';msgFn3=fc||null;$('msg').classList.remove('hide');clearQ()}
+let msgFn3=null;$('mC').onclick=()=>{if(msgFn3)msgFn3()};
 $('mA').onclick=()=>{if(msgFn)msgFn()};$('mB').onclick=()=>{if(msgFn2)msgFn2()};
 
 function toHub(){
  mode='hub';ui('hub');$('msg').classList.add('hide');lvG.visible=false;hub.visible=true;B=null;HZ=[];
  sea.position.y=-.55;cur=clamp(Math.min(cur,save.u-1),0,NODES-1);const n=nodes[cur];setSky(ISL[n.isl],true);
  capi.position.set(n.x,.24,n.z);capi.rotation.y=0;hubT=1;shadow.visible=false;capi.visible=true;
- cam.position.set(n.x,11,n.z+13);refreshHub();clearQ();
+ cam.position.set(n.x,11,n.z+13);refreshHub();clearQ();musicPlay('mapa',0);
 }
 function startNode(n){
  if(n>=save.u)return;
  buildWorld(n);mode='play';hub.visible=false;lvG.visible=true;setSky(D.I,true);ui('play');
- lives=4;fruitsGot=0;cratesBroken=0;lifeAt=50;time=0;
+ lives=5;fruitsGot=0;cratesBroken=0;lifeAt=50;time=0;
  respawn=D.type==='front'?{x:0,y:0,z:-1}:D.type==='side'?{x:1,y:0,z:0}:D.type==='climb'?{x:0,y:0,z:0}:{x:0,y:0,z:6.5};
  P.pos.set(respawn.x,respawn.y,respawn.z);P.vel.set(0,0,0);P.face=D.type==='side'?-PI/2:0;P.inv=0;P.spinT=0;P.on=true;P.gp=null;P.boost=false;
  const c=camTarget();cam.position.copy(c.p);camLook.copy(c.l);shadow.visible=true;hud();
  if(D.type==='boss')banner(D.I.boss,D.I.tip,3.8);else banner((D.isl+1)+'-'+(D.k+1)+' · '+D.I.names[D.k],TYPE_TIP[D.type],2.6);
- clearQ();
+ musicPlay(D.type==='boss'?'chefe':D.isl<3?'dia':'noite',[0,2,5,0,2,-2][D.isl]);clearQ();
 }
-function pause(){mode='pause';showMsg('Pausa',D.type==='boss'?D.I.tip+'.':TYPE_TIP[D.type]+'.','Continuar',resume,'Voltar para o mapa',toHub)}
+function pause(){mode='pause';showMsg('Pausa',D.type==='boss'?D.I.tip+'.':TYPE_TIP[D.type]+'.','Continuar',resume,'Voltar para o mapa',toHub,musLabel(),()=>{$('mC').textContent=toggleMusic()})}
 function resume(){mode='play';$('msg').classList.add('hide');clearQ()}
 function hurt(){
  lives--;sfx('hurt');burst(P.pos.x,P.pos.y+.5,P.pos.z,0x9a6a3c,8);hud();
  if(lives<=0){mode='msg';showMsg('Fim de jogo','As vidas acabaram. Bora tentar de novo?','Tentar de novo',()=>{$('msg').classList.add('hide');startNode(D.n)},'Voltar para o mapa',toHub);return}
- P.pos.set(respawn.x,respawn.y,respawn.z);P.vel.set(0,0,0);P.inv=1.8;P.boost=false;
+ P.pos.set(respawn.x,respawn.y,respawn.z);P.vel.set(0,0,0);P.inv=2.2;P.boost=false;
  if(B){for(const h of HZ)lvG.remove(h.m);HZ=[]}
 }
 function win(){

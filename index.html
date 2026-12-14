@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Capi na Ilha">
 <meta name="theme-color" content="#ffc928">
 <title>Capi na Ilha</title>
-<meta name="claude:search" content="Jogo de plataforma 3D para celular com uma capivara que atravessa 6 ilhas e 30 fases, com fases de frente, laterais e de subida em torres, quebrando caixas e pegando mangas. Cada ilha termina com um chefe do folclore brasileiro: Saci, Curupira, Iara, Boitatá, Mula sem Cabeça e Cuca. Controle na tela como um controle de videogame clássico, direcional à esquerda e botões à direita, parecido com jogos de plataforma dos anos 90.">
+<meta name="claude:search" content="Jogo de plataforma 3D para celular com uma capivara que atravessa 6 ilhas e 30 fases, com fases de frente, laterais e de subida em torres, quebrando caixas e pegando mangas. Cada ilha termina com um chefe do folclore brasileiro: Saci, Curupira, Iara, Boitatá, Mula sem Cabeça e Cuca. Dá para jogar com o Capi ou com a Bia, com trilha sonora brasileira tocada pelo próprio jogo. Controle na tela como um controle de videogame clássico, direcional à esquerda e botões à direita, parecido com jogos de plataforma dos anos 90.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icon-192.png">
 <link rel="stylesheet" href="css/estilo.css">
@@ -17,12 +17,12 @@
 <body>
 <div id="game"></div>
 
-<div id="title"><h1 class="out">Capi na Ilha</h1><p class="out">6 ilhas, 30 fases e 6 chefes do folclore brasileiro.</p><button class="go" id="startBtn">Tocar para começar</button><small>Melhor com o celular deitado. Direcional à esquerda, botões à direita.</small></div>
+<div id="title"><h1 class="out">Capi na Ilha</h1><p class="out">6 ilhas, 30 fases e 6 chefes do folclore brasileiro.</p><div class="pick"><button class="go" id="startCapi">Jogar com o Capi</button><button class="go bia" id="startBia">Jogar com a Bia</button></div><small>Melhor com o celular deitado. Direcional à esquerda, botões à direita.</small></div>
 
 <div id="hud" class="hide out"><span>vidas <b id="hL">4</b></span><span>mangas <b id="hF">0</b></span><span id="hCw">caixas <b id="hC">0/0</b></span></div>
 <div id="bossbar" class="hide out"><b id="bName"></b><div id="bHp"></div></div>
 <div id="banner" class="out"><b id="bT"></b><span id="bS"></span></div>
-<div id="hubui" class="hide out"><small id="hIsl"></small><b id="lvName"></b><span id="lvInfo"></span><div><button id="prev" aria-label="Anterior">◀</button><button id="playBtn">Jogar</button><button id="next" aria-label="Próxima">▶</button></div></div>
+<div id="hubui" class="hide out"><small id="hIsl"></small><b id="lvName"></b><span id="lvInfo"></span><div><button id="prev" aria-label="Anterior">◀</button><button id="playBtn">Jogar</button><button id="next" aria-label="Próxima">▶</button><button id="musBtn" aria-label="Ligar ou desligar a música">♪</button></div></div>
 <div id="rot">Dica: vire o celular para jogar melhor</div>
 
 <div id="ctl" class="hide">
@@ -30,12 +30,13 @@
   <div id="btns"><button class="bt" data-b="tri"><b>△</b>pausa</button><button class="bs" data-b="sq"><b>□</b>girar</button><button class="bc" data-b="ci"><b>○</b>girar</button><button class="bx" data-b="x"><b>✕</b>pular</button></div>
 </div>
 
-<div id="msg" class="hide"><div class="box"><h2 id="mT"></h2><p id="mP"></p><button id="mA"></button><button id="mB" class="alt"></button></div></div>
+<div id="msg" class="hide"><div class="box"><h2 id="mT"></h2><p id="mP"></p><button id="mA"></button><button id="mB" class="alt"></button><button id="mC" class="alt2"></button></div></div>
 
 <script src="js/three.min.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/motor.js"></script>
 <script src="js/modelos.js"></script>
+<script src="js/musica.js"></script>
 <script src="js/controles.js"></script>
 <script src="js/mapa.js"></script>
 <script src="js/fases.js"></script>

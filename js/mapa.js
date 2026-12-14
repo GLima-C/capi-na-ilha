@@ -34,4 +34,5 @@ function goNode(n){
 }
 function sel(d){goNode(cur+d)}
 function selIsl(d){const isl=nodes[cur].isl+d;if(isl<0||isl>5)return;let t=isl*6;if(d<0)t=Math.min(isl*6+5,save.u-1);if(t>=save.u){sfx('no');$('lvInfo').textContent='Essa ilha ainda está trancada.';return}goNode(t)}
+$('musBtn').onclick=toggleMusic;$('musBtn').classList.toggle('off',!MUS.on);
 $('prev').onclick=()=>sel(-1);$('next').onclick=()=>sel(1);$('playBtn').onclick=()=>startNode(cur);

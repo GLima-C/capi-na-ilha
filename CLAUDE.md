@@ -3,6 +3,9 @@
 Jogo de plataforma 3D para celular (Capi na Ilha), em HTML/CSS/JS puro com Three.js r149. Sem etapa de build: o GitHub Pages serve a pasta raiz da branch `main`.
 
 - Fale com o Gabriel em português, de forma simples.
+- Público: crianças de até 10 anos (a primeira testadora tem 7). Tem que agradar meninos e meninas. Nada de violência pesada, sustos fortes ou textos difíceis.
+- Nunca adicione anúncios, compras dentro do jogo, links externos, coleta de dados ou pedidos de avaliação. Esse é o diferencial do jogo.
+- Ao mudar fases, física ou chefes, rode `python3 testes/rodar.py` (testador criança) e confira que nenhuma etapa ficou impossível ou difícil demais.
 - Faça mudanças pontuais no arquivo certo (veja a tabela no README.md). Não reescreva arquivos inteiros sem necessidade.
 - Os scripts em `js/` são carregados em ordem pelo `index.html` e compartilham variáveis globais. A ordem importa: dados, motor, modelos, controles, mapa, fases, jogador, chefes, jogo.
 - Se criar, renomear ou remover um arquivo, atualize também o `index.html` e a lista `ARQUIVOS` do `sw.js`, senão o modo offline quebra.

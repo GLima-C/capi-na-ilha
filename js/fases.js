@@ -6,69 +6,75 @@ function enemyKind(I,r,want){const e=I.en;if(want&&e[want])return want;if(e.fly&
 
 function genFront(D,r,d,I){
  const P=D.plats;P.push({x:0,y:0,z:-3,w:5,d:10});
- let z=-8,x=0,y=0;const segs=9+Math.round(d*9);
+ let z=-8,x=0,y=0,lastCr=false;const segs=8+Math.round(d*8);
  for(let s=0;s<segs;s++){
-  let gap=1.2+r()*(1.2+d*1.6);let len=4+r()*6;const w=2.8+r()*2;
-  const ny=clamp(y+(r()-.5)*1.4,-1,2.5);if(ny>y)gap=Math.min(gap,4.4-(ny-y));
-  x=clamp(x+(r()-.5)*3,-3,3);
-  if(gap>2.2&&I.en.hop&&r()<.55)D.ens.push({k:'hop',x,by:Math.min(y,ny)-2.4,z:z-gap/2,per:2.2+r(),ph:r()*3});
+  let gap=1+r()*(.9+d*1.2);let len=4+r()*5;const w=3+r()*2;
+  const ny=clamp(y+(r()-.5)*1,-1,2.5);if(ny>y)gap=Math.min(gap,3.1-(ny-y));
+  x=clamp(x+(r()-.5)*2.4,-3,3);
+  if(gap>2.3&&I.en.hop&&r()<.35)D.ens.push({k:'hop',x,by:Math.min(y,ny)-1.6,z:z-gap/2,per:3+r(),ph:r()*3});
   y=ny;z-=gap;const f=r();
-  if(s>0&&f<.1+d*.22){len=3.2;P.push({x,y,z:z-len/2,w:2.6,d:len,mv:{ax:'x',a:1.5+r()*1.1,s:.9+r()*.6,ph:r()*6}})}
-  else if(s>0&&f<.16+d*.36){const n=2+(r()*2|0);for(let k=0;k<n;k++){P.push({x,y,z:z-1.1,w:2.4,d:2.2,cr:1});D.fruits.push({x,y,z:z-1.1});z-=2.2;if(k<n-1)z-=1.3}len=0}
+  if(s>0&&!lastCr&&!P[P.length-1].mv&&f<.08+d*.18){len=4;P.push({x,y,z:z-len/2,w:2.8,d:len,mv:{ax:'x',a:1+r()*.6,s:.6+r()*.3,ph:r()*6}})}
+  else if(s>1&&f<.12+d*.28){for(let k=0;k<2;k++){P.push({x,y,z:z-1.8,w:2.8,d:3.6,cr:1});D.fruits.push({x,y,z:z-1.8});z-=3.6;if(k<1)z-=1}len=0}
   else{
    P.push({x,y,z:z-len/2,w,d:len});
    for(let k=0;k<Math.floor(len/1.6);k++)if(r()<.6)D.fruits.push({x:x+(r()-.5)*(w-1.2),y,z:z-.8-k*1.6});
    if(r()<.7){const n=1+(r()*3|0),cz=z-len*(.25+r()*.1);for(let k=0;k<n;k++)D.crates.push({x:x+(k-(n-1)/2)*.9,y:y+.4,z:cz,b:r()<.1})}
-   if(len>6&&r()<.25+d*.45)D.spikes.push({x,y,z:z-len*.52,w,d:1.3,per:2.4,ph:r()*2.4});
-   if(len>6&&r()<.3+d*.4){const k=enemyKind(I,r);D.ens.push({k,x,by:y,z:z-len*.8,amp:Math.max(.3,w/2-.7),sp:1.2+r()*.8+d,ph:r()*6})}
-   if(s%4===3)D.cps.push({x,y,z:z-.9,w});
+   if(len>6&&r()<.15+d*.3)D.spikes.push({x,y,z:z-len*.52,w,d:1.3,per:3,ph:r()*3});
+   if(len>6&&r()<.25+d*.3){const k=enemyKind(I,r);D.ens.push({k,x,by:y,z:z-len*.8,amp:Math.max(.3,w/2-.8),sp:.8+r()*.4+d*.5,ph:r()*6})}
+   if(s%3===2)D.cps.push({x,y,z:z-.9,w});
   }
+  lastCr=!!P[P.length-1].cr;
   if(r()<.7)D.deco.push({x:(r()<.5?-1:1)*(9+r()*7),z:z-r()*Math.max(len,2),s:.8+r()*.6});
   z-=len;
  }
- z-=2.2;P.push({x,y,z:z-4,w:6,d:8});D.goal=new THREE.Vector3(x,y,z-5.5);
+ z-=2;P.push({x,y,z:z-4,w:6,d:8});D.goal=new THREE.Vector3(x,y,z-5.5);
 }
 function genSide(D,r,d,I){
  const P=D.plats;P.push({x:3,y:0,z:0,w:10,d:3});
- let x=8,y=0;const segs=10+Math.round(d*8);
+ let x=8,y=0,lastCr=false;const segs=9+Math.round(d*7);// nunca plataforma móvel logo depois de uma que desmorona
  for(let s=0;s<segs;s++){
-  let gap=1.1+r()*(1+d*1.8);
-  const ny=clamp(y+(r()-.5)*2.4,-.5,4);if(ny>y)gap=Math.min(gap,4.3-(ny-y)*.9);
-  if(gap>2.2&&I.en.hop&&r()<.55)D.ens.push({k:'hop',x:x+gap/2,by:Math.min(y,ny)-2.4,z:0,per:2.2+r(),ph:r()*3});
+  let gap=1+r()*(.8+d*1.3);
+  const ny=clamp(y+(r()-.5)*1.8,-.5,3.5);if(ny>y)gap=Math.min(gap,3.1-(ny-y)*.8);
+  if(gap>2.3&&I.en.hop&&r()<.35)D.ens.push({k:'hop',x:x+gap/2,by:Math.min(y,ny)-1.6,z:0,per:3+r(),ph:r()*3});
   y=ny;x+=gap;const f=r();
-  if(s>0&&f<.14+d*.2){const ax=r()<.5?'x':'y',a=ax==='x'?1.2+r()*.6:1+r()*.6,len=2.6;
-   P.push({x:x+len/2+(ax==='x'?a:0),y,z:0,w:len,d:2.6,mv:{ax,a,s:.9+r()*.5,ph:r()*6}});x+=len+(ax==='x'?2*a:0)}
-  else if(s>0&&f<.28+d*.2){const dir=r()<.5?1:-1,n=2+(r()*2|0);
-   for(let k=0;k<n;k++){y=clamp(y+dir*1,-.5,4.5);P.push({x:x+.9,y,z:0,w:1.8,d:2.4,cr:r()<d*.6?1:0,thin:1});D.fruits.push({x:x+.9,y,z:0});x+=1.8;if(k<n-1)x+=1.4}}
+  if(s>0&&!lastCr&&!P[P.length-1].mv&&f<.12+d*.16){const ax=r()<.5?'x':'y',a=ax==='x'?.9+r()*.5:.7+r()*.3,len=3.6;
+   P.push({x:x+len/2+(ax==='x'?a:0),y,z:0,w:len,d:2.8,mv:{ax,a,s:.6+r()*.3,ph:r()*6}});x+=len+(ax==='x'?2*a:0)}
+  else if(s>0&&f<.24+d*.16&&y<3){const n=2+(r()*2|0);
+   for(let k=0;k<n;k++){y=clamp(y+.8,-.5,4);P.push({x:x+1.6,y,z:0,w:3.2,d:2.6,cr:r()<d*.4?1:0,thin:1});D.fruits.push({x:x+1.6,y,z:0});x+=3.2;if(k<n-1)x+=1}}
   else{
-   const len=3+r()*6;P.push({x:x+len/2,y,z:0,w:len,d:3,cr:len<4.5&&r()<d*.4?1:0});
+   const len=3.5+r()*5.5;P.push({x:x+len/2,y,z:0,w:len,d:3,cr:len<4.5&&r()<d*.3?1:0});
    for(let k=0;k<Math.floor(len/1.5);k++)if(r()<.6)D.fruits.push({x:x+.8+k*1.5,y,z:0});
    if(r()<.65){const n=1+(r()*2|0),cx=x+len*.22;const bb=r()<.15;for(let k=0;k<n;k++)D.crates.push({x:cx+k*.9,y:y+.4,z:0,b:bb&&k===0});if(bb)for(let k=0;k<4;k++)D.fruits.push({x:cx,y:y+2.4+k*.9,z:0})}
-   if(len>5&&r()<.25+d*.45)D.spikes.push({x:x+len*.5,y,z:0,w:1.4,d:3,per:2.4,ph:r()*2.4});
-   if(len>5&&r()<.35+d*.4){const k=enemyKind(I,r);D.ens.push({k,x:x+len*.78,by:y,z:0,amp:Math.min(len*.16,1.6),sp:1.2+r()*.8+d,ph:r()*6})}
-   if(s%4===3)D.cps.push({x:x+.9,y,z:0,w:3,ax:'x'});
+   if(len>5&&r()<.15+d*.3)D.spikes.push({x:x+len*.5,y,z:0,w:1.4,d:3,per:3,ph:r()*3});
+   if(len>5&&r()<.25+d*.35){const k=enemyKind(I,r);D.ens.push({k,x:x+len*.78,by:y,z:0,amp:Math.min(len*.16,1.4),sp:.8+r()*.4+d*.5,ph:r()*6})}
+   if(s%3===2)D.cps.push({x:x+.9,y,z:0,w:3,ax:'x'});
    x+=len;
   }
+  lastCr=!!P[P.length-1].cr;
   if(r()<.8)D.deco.push({x:x-r()*4,z:-(7+r()*8),s:.8+r()*.6});
  }
  x+=2;P.push({x:x+4,y,z:0,w:8,d:3});D.goal=new THREE.Vector3(x+5.5,y,0);
 }
 function genClimb(D,r,d,I){
+ // Subida em 3 colunas (esquerda, meio, direita) para nunca ter plataforma bem em cima da outra.
  const P=D.plats;P.push({x:0,y:0,z:0,w:10,d:3});
- let y=0,x=0,side=r()<.5?1:-1,last=P[0];const steps=12+Math.round(d*10);
+ const COL=[-3.1,0,3.1];let y=0,ci=1,dir=r()<.5?1:-1,last=P[0];const steps=11+Math.round(d*9);
+ const place=(w)=>{let x=COL[ci]+(r()-.5)*.4;const need=(w+last.w)/2+.35;if(last!==P[0]&&Math.abs(x-last.x)<need)x=last.x+Math.sign(x-last.x||dir)*need;return clamp(x,-4.2,4.2)};
  for(let s=0;s<steps;s++){
-  if(s%5===4){y+=1.6;const p={x:0,y,z:0,w:9,d:3,thin:1};P.push(p);D.cps.push({x:0,y,z:0,w:9,ax:'y'});
-   if(r()<.7)D.crates.push({x:-3,y:y+.4,z:0});
-   const k=enemyKind(I,r);D.ens.push({k,x:1.5,by:y,z:0,amp:1.8,sp:1.2+d,ph:r()*6});x=0;last=p;continue}
-  let bnc=false;
-  if(d>.04&&!last.mv&&!last.cr&&r()<.2){bnc=true;D.crates.push({x:last.x,y:last.y+.4,z:0,b:1});for(let k=0;k<3;k++)D.fruits.push({x:last.x,y:last.y+1.6+k*1.1,z:0});y+=4.1;x=clamp(last.x+side*(.6+r()*1.2),-3.2,3.2)}
-  else{y+=1.25+r()*.55;side=r()<.8?-side:side;x=clamp(side*(.8+r()*1.6),-3.4,3.4)}
-  const w=2.2+r()*1.6,f=r(),p={x,y,z:0,w,d:2.6,thin:1};
-  if(!bnc&&f<.12+d*.2)p.mv={ax:'x',a:1+r()*.7,s:.8+r()*.5,ph:r()*6};
-  else if(!bnc&&f<.12+d*.45)p.cr=1;
-  P.push(p);if(r()<.7)D.fruits.push({x,y,z:0});last=p;
+  if(ci+dir<0||ci+dir>2)dir=-dir;ci+=dir;
+  const cp=s%4===3;let bnc=false;
+  if(!cp&&d>.04&&last!==P[0]&&!last.mv&&!last.cr&&r()<.18){bnc=true;D.crates.push({x:last.x,y:last.y+.4,z:0,b:1})}
+  y+=bnc?3.6:1.15+r()*.45;
+  const w=cp?3.2:2.2+r()*.5,p={x:place(w),y,z:0,w,d:2.6,thin:1};
+  if(!cp&&!bnc){const f=r();if(!last.cr&&!last.mv&&f<.1+d*.15)p.mv={ax:'y',a:.5+r()*.3,s:.6+r()*.3,ph:r()*6};else if(f<.1+d*.35)p.cr=1}
+  P.push(p);
+  if(bnc)for(let k=0;k<3;k++)D.fruits.push({x:(last.x+p.x)/2,y:last.y+1.4+k*1,z:0});
+  if(cp){D.cps.push({x:p.x,y,z:0,w,ax:'y'});if(d>.15){const k=enemyKind(I,r);D.ens.push({k,x:p.x,by:y,z:0,amp:.7,sp:.8+d*.4,ph:r()*6})}}
+  else if(r()<.6)D.fruits.push({x:p.x,y,z:0});
+  last=p;
  }
- y+=1.6;P.push({x:0,y,z:0,w:8,d:3,thin:1});D.goal=new THREE.Vector3(0,y,0);D.top=y;
+ if(ci+dir<0||ci+dir>2)dir=-dir;ci+=dir;
+ y+=1.3;const w=3.6,gp={x:place(w),y,z:0,w,d:3,thin:1};P.push(gp);D.goal=new THREE.Vector3(gp.x,y,0);D.top=y;
 }
 function genBoss(D,i,I){
  D.plats.push({circ:1,x:0,y:0,z:0,r:9.5});
@@ -90,7 +96,7 @@ function buildWorld(n){
   if(p.circ){mk(CYL,p.col||I.top,0,-.15,0,p.r*2,.3,p.r*2,g);mk(CYL,p.col?0x5a5a5a:I.ground,0,p.thin?-.55:-1.8,0,p.r*1.9,p.thin?.8:3,p.r*1.9,g)}
   else if(p.mv){mk(BOX,0xb07a43,0,-.15,0,p.w,.3,p.d,g);mk(BOX,0x7a4f28,0,-.36,0,p.w*.8,.14,p.d*.8,g)}
   else if(p.cr){mk(BOX,0xd9b27a,0,-.15,0,p.w,.3,p.d,g);mk(BOX,0x9a7a4a,0,-.42,0,p.w*.8,.24,p.d*.8,g)}
-  else{mk(BOX,I.top,0,-.15,0,p.w,.3,p.d,g);const hb=p.thin?.6:p.y+3.6;mk(BOX,I.ground,0,-.3-hb/2,0,p.w*.92,hb,p.d*.92,g)}
+  else{mk(BOX,I.top,0,-.15,0,p.w,.3,p.d,g);const hb=p.thin?.25:p.y+3.6;mk(BOX,I.ground,0,-.3-hb/2,0,p.w*.92,hb,p.d*.92,g)}
  }
  for(const c of D.crates){c.m=mk(BOX,c.b?bounceMat:crateMat,c.x,c.y,c.z,.8,.8,.8,lvG);c.alive=true}
  for(const f of D.fruits){f.m=mk(SPH,0xffb000,f.x,f.y+.75,f.z,.34,.42,.34,lvG);f.alive=true;f.ph=rnd()*6}

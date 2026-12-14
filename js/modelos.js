@@ -16,17 +16,22 @@ function deco(k,x,y,z,s,par){
 function eyes(g,y,z,s,x){s=s||.16;x=x||.15;mk(SPH,0xffffff,-x,y,z,s,s,s,g);mk(SPH,0xffffff,x,y,z,s,s,s,g);mk(SPH,0x111111,-x,y+.01,z-s*.45,s*.5,s*.5,s*.5,g);mk(SPH,0x111111,x,y+.01,z-s*.45,s*.5,s*.5,s*.5,g)}
 
 /* ================= personagem ================= */
-function makeCapi(){
+// v=0: Capi (bandana vermelha, mochila amarela). v=1: Bia (laço rosa, mochila lilás).
+function makeCapi(v){
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
- const fur=0x9a6a3c,dk=0x6b4526;
+ const fur=v?0xa87446:0x9a6a3c,dk=0x6b4526;
  mk(SPH,fur,0,.56,0,.74,.62,1.0,b);mk(BOX,fur,0,.86,-.5,.5,.46,.5,b);mk(BOX,dk,0,.78,-.8,.42,.3,.2,b);
  eyes(b,.98,-.73,.11,.16);
  mk(SPH,dk,-.19,1.13,-.42,.14,.14,.1,b);mk(SPH,dk,.19,1.13,-.42,.14,.14,.1,b);
- mk(BOX,0xffc928,0,.78,.26,.5,.44,.36,b);mk(BOX,0xe0a800,0,.66,.46,.36,.2,.06,b);mk(BOX,0xe8432e,0,.7,-.28,.62,.12,.16,b);
+ if(!v){mk(BOX,0xffc928,0,.78,.26,.5,.44,.36,b);mk(BOX,0xe0a800,0,.66,.46,.36,.2,.06,b);mk(BOX,0xe8432e,0,.7,-.28,.62,.12,.16,b)}
+ else{mk(BOX,0xb57edc,0,.78,.26,.5,.44,.36,b);mk(BOX,0x9a5fc8,0,.66,.46,.36,.2,.06,b);mk(BOX,0xff6fae,0,.7,-.28,.62,.12,.16,b);
+  mk(SPH,0xff5fa2,-.15,1.17,-.5,.26,.18,.14,b);mk(SPH,0xff5fa2,.15,1.17,-.5,.26,.18,.14,b);mk(SPH,0xff3f8a,0,1.17,-.5,.1,.1,.1,b);
+  mk(BOX,0x111111,-.16,1.06,-.74,.16,.03,.03,b);mk(BOX,0x111111,.16,1.06,-.74,.16,.03,.03,b)}
  const legs=[];for(const [x,z] of [[-.22,-.3],[.22,-.3],[-.22,.3],[.22,.3]]){const p=new THREE.Group();p.position.set(x,.3,z);b.add(p);mk(BOX,dk,0,-.15,0,.16,.32,.16,p);legs.push(p)}
  g.userData={b,legs};scene.add(g);return g;
 }
-const capi=makeCapi();
+let capi=makeCapi(save.ch||0);
+function setChar(v){const old=capi;capi=makeCapi(v);capi.position.copy(old.position);capi.rotation.y=old.rotation.y;scene.remove(old);save.ch=v;store()}
 
 /* ================= inimigos e chefes (modelos) ================= */
 function eMesh(k){

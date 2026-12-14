@@ -13,6 +13,9 @@ button{font:inherit;color:#fff;cursor:pointer}
 #title p{margin:0;font-size:clamp(16px,4.4vmin,21px);max-width:34ch}
 #title .go{margin-top:12px;font-size:26px;padding:12px 40px;border-radius:999px;border:4px solid var(--ink);background:#e8432e;box-shadow:0 5px 0 var(--ink);animation:pul 1.2s ease-in-out infinite}
 @keyframes pul{50%{transform:scale(1.06)}}
+#title .pick{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#title .pick .go{font-size:22px;padding:12px 26px}
+#title .go.bia{background:#c45fd0;animation-delay:.6s}
 #title small{font-family:system-ui,sans-serif;font-weight:700;font-size:13px;color:var(--ink);opacity:.8}
 #hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px;z-index:5;max-width:60vw}
 #hud span{background:rgba(43,26,14,.6);border-radius:999px;padding:4px 11px;font-size:15px}
@@ -63,3 +66,6 @@ button{font:inherit;color:#fff;cursor:pointer}
 #msg p{margin:0 0 12px;font-family:system-ui,sans-serif;font-weight:700;font-size:16px}
 #msg button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:999px;border:3px solid var(--ink);background:#e8432e;font-size:20px;box-shadow:0 4px 0 var(--ink)}
 #msg button.alt{background:#3a8fd6}
+#msg button.alt2{background:#6a6a7a;font-size:17px;min-height:44px}
+#hubui #musBtn{background:#3fae4a;min-width:44px}
+#hubui #musBtn.off{background:#777;text-decoration:line-through}

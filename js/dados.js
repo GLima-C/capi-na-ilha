@@ -31,5 +31,5 @@ const TYPE_TIP={front:'Siga em frente até o anel dourado',side:'Vá para a dire
 const NODES=36;
 
 let save={u:1,c:{}};
-try{const s=JSON.parse(localStorage.getItem('capi2_save')||'null');if(s&&s.u)save={u:clamp(s.u,1,NODES),c:s.c||{}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('capi2_save')||'null');if(s&&s.u)save={u:clamp(s.u,1,NODES),c:s.c||{},ch:s.ch||0}}catch(e){}
 function store(){try{localStorage.setItem('capi2_save',JSON.stringify(save))}catch(e){}}

@@ -17,6 +17,7 @@ const ARQUIVOS=[
  "./js/jogo.js",
  "./js/mapa.js",
  "./js/modelos.js",
+ "./js/musica.js",
  "./js/motor.js",
  "./js/three.min.js"
 ];
