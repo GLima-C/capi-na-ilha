@@ -13,7 +13,8 @@ function genFront(D,r,d,I){
   x=clamp(x+(r()-.5)*2.4,-3,3);
   if(gap>2.3&&I.en.hop&&r()<.35)D.ens.push({k:'hop',x,by:Math.min(y,ny)-1.6,z:z-gap/2,per:3+r(),ph:r()*3});
   y=ny;z-=gap;const f=r();
-  if(s>0&&!lastCr&&!P[P.length-1].mv&&f<.08+d*.18){len=4;P.push({x,y,z:z-len/2,w:2.8,d:len,mv:{ax:'x',a:1+r()*.6,s:.6+r()*.3,ph:r()*6}})}
+  const pv=P[P.length-1],firme=!lastCr&&!pv.mv&&pv.d>=4;
+  if(s>0&&firme&&f<.08+d*.18){len=4;P.push({x,y,z:z-len/2,w:2.8,d:len,mv:{ax:'x',a:1+r()*.6,s:.6+r()*.3,ph:r()*6}})}
   else if(s>1&&f<.12+d*.28){for(let k=0;k<2;k++){P.push({x,y,z:z-1.8,w:2.8,d:3.6,cr:1});D.fruits.push({x,y,z:z-1.8});z-=3.6;if(k<1)z-=1}len=0}
   else{
    P.push({x,y,z:z-len/2,w,d:len});
@@ -37,12 +38,13 @@ function genSide(D,r,d,I){
   const ny=clamp(y+(r()-.5)*1.8,-.5,3.5);if(ny>y)gap=Math.min(gap,3.1-(ny-y)*.8);
   if(gap>2.3&&I.en.hop&&r()<.35)D.ens.push({k:'hop',x:x+gap/2,by:Math.min(y,ny)-1.6,z:0,per:3+r(),ph:r()*3});
   y=ny;x+=gap;const f=r();
-  if(s>0&&!lastCr&&!P[P.length-1].mv&&f<.12+d*.16){const ax=r()<.5?'x':'y',a=ax==='x'?.9+r()*.5:.7+r()*.3,len=3.6;
+  const pv=P[P.length-1],firme=!lastCr&&!pv.mv&&!pv.thin&&pv.w>=4;
+  if(s>0&&firme&&f<.12+d*.16){const ax=r()<.5?'x':'y',a=ax==='x'?.9+r()*.5:.7+r()*.3,len=3.6;
    P.push({x:x+len/2+(ax==='x'?a:0),y,z:0,w:len,d:2.8,mv:{ax,a,s:.6+r()*.3,ph:r()*6}});x+=len+(ax==='x'?2*a:0)}
   else if(s>0&&f<.24+d*.16&&y<3){const n=2+(r()*2|0);
-   for(let k=0;k<n;k++){y=clamp(y+.8,-.5,4);P.push({x:x+1.6,y,z:0,w:3.2,d:2.6,cr:r()<d*.4?1:0,thin:1});D.fruits.push({x:x+1.6,y,z:0});x+=3.2;if(k<n-1)x+=1}}
+   for(let k=0;k<n;k++){y=clamp(y+.8,-.5,4);P.push({x:x+1.6,y,z:0,w:3.2,d:2.6,cr:!P[P.length-1].cr&&r()<d*.4?1:0,thin:1});D.fruits.push({x:x+1.6,y,z:0});x+=3.2;if(k<n-1)x+=1}}
   else{
-   const len=3.5+r()*5.5;P.push({x:x+len/2,y,z:0,w:len,d:3,cr:len<4.5&&r()<d*.3?1:0});
+   const len=3.5+r()*5.5;P.push({x:x+len/2,y,z:0,w:len,d:3,cr:!lastCr&&len<4.5&&r()<d*.3?1:0});
    for(let k=0;k<Math.floor(len/1.5);k++)if(r()<.6)D.fruits.push({x:x+.8+k*1.5,y,z:0});
    if(r()<.65){const n=1+(r()*2|0),cx=x+len*.22;const bb=r()<.15;for(let k=0;k<n;k++)D.crates.push({x:cx+k*.9,y:y+.4,z:0,b:bb&&k===0});if(bb)for(let k=0;k<4;k++)D.fruits.push({x:cx,y:y+2.4+k*.9,z:0})}
    if(len>5&&r()<.15+d*.3)D.spikes.push({x:x+len*.5,y,z:0,w:1.4,d:3,per:3,ph:r()*3});
@@ -110,5 +112,9 @@ function buildWorld(n){
   for(let yy=2;yy<H-4;yy+=4.5)for(const xx of [-6,6])mk(BOX,ME(I.hemi<.7?0xffd24a:0x2a2a3a),xx,yy,-1.85,.9,1.3,.1,lvG)}
  if(D.goal){D.ring=mk(TOR,ME(0xffc928),D.goal.x,D.goal.y+1.5,D.goal.z,1,1,1,lvG);if(type==='side'||type==='climb')D.ring.rotation.y=0;else D.ring.rotation.y=0;mk(CYL,0xfff2b0,D.goal.x,D.goal.y+.04,D.goal.z,2.6,.08,2.6,lvG)}
  if(boss)bossInit(isl);
+ if(save.ch===1){const r2=rng(900+n),pts=[];// flores da Bia nos pisos
+  for(const p of D.plats){if(p.mv||p.cr||p.solid)continue;const k=p.circ?24:clamp(Math.round(p.w*p.d/5),1,5);
+   for(let j=0;j<k;j++){if(p.circ){const a=r2()*TAU,rr=3+r2()*(p.r-3.5);pts.push([p.x+Math.cos(a)*rr,p.y,p.z+Math.sin(a)*rr])}else pts.push([p.x+(r2()-.5)*(p.w-.4),p.y,p.z+(r2()-.5)*(p.d-.4)])}}
+  canteiro(lvG,pts)}
  D.totalCrates=D.crates.filter(c=>!c.b).length;sea.position.y=-3.2;
 }

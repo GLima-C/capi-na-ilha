@@ -24,7 +24,9 @@ function startNode(n){
  P.pos.set(respawn.x,respawn.y,respawn.z);P.vel.set(0,0,0);P.face=D.type==='side'?-PI/2:0;P.inv=0;P.spinT=0;P.on=true;P.gp=null;P.boost=false;
  const c=camTarget();cam.position.copy(c.p);camLook.copy(c.l);shadow.visible=true;hud();
  if(D.type==='boss')banner(D.I.boss,D.I.tip,3.8);else banner((D.isl+1)+'-'+(D.k+1)+' · '+D.I.names[D.k],TYPE_TIP[D.type],2.6);
- musicPlay(D.type==='boss'?'chefe':D.isl<3?'dia':'noite',[0,2,5,0,2,-2][D.isl]);clearQ();
+ musicPlay(D.type==='boss'?'chefe':D.isl<3?'dia':'noite',[0,2,-2,0,2,-2][D.isl]);clearQ();
+ const intro=D.k===0?'i'+D.isl:D.k===5?'b'+D.isl:null;
+ if(intro&&!save.seen[intro]){save.seen[intro]=1;store();mode='msg';showMsg(D.k===5?D.I.boss:D.I.name,D.k===5?D.I.bossStory:D.I.story,'Vamos!',resume)}
 }
 function pause(){mode='pause';showMsg('Pausa',D.type==='boss'?D.I.tip+'.':TYPE_TIP[D.type]+'.','Continuar',resume,'Voltar para o mapa',toHub,musLabel(),()=>{$('mC').textContent=toggleMusic()})}
 function resume(){mode='play';$('msg').classList.add('hide');clearQ()}
@@ -32,18 +34,25 @@ function hurt(){
  lives--;sfx('hurt');burst(P.pos.x,P.pos.y+.5,P.pos.z,0x9a6a3c,8);hud();
  if(lives<=0){mode='msg';showMsg('Fim de jogo','As vidas acabaram. Bora tentar de novo?','Tentar de novo',()=>{$('msg').classList.add('hide');startNode(D.n)},'Voltar para o mapa',toHub);return}
  P.pos.set(respawn.x,respawn.y,respawn.z);P.vel.set(0,0,0);P.inv=2.2;P.boost=false;
+ for(const p of D.plats)if(p.cr){p.gone=false;p.ct=0;p.fall=0;p.mesh.visible=true}// pisos que caíram voltam
  if(B){for(const h of HZ)lvG.remove(h.m);HZ=[]}
 }
 function win(){
  sfx('win');mode='msg';const n=D.n,first=n>=save.u-1,boss=D.type==='boss',I=D.I;
  save.u=Math.max(save.u,Math.min(n+2,NODES));if(n===NODES-1)save.done=1;
- if(!boss)save.c[n]=Math.max(save.c[n]||0,cratesBroken);store();
+ if(!boss)save.c[n]=Math.max(save.c[n]||0,cratesBroken);
+ const tot=boss?0:D.fruits.length+D.totalCrates;
+ const stars=boss?(lives>=4?3:lives>=2?2:1):1+(fruitsGot>=Math.ceil(tot*.6)?1:0)+(cratesBroken>=D.totalCrates?1:0);
+ save.s[n]=Math.max(save.s[n]||0,stars);store();
+ const cores=[0xff6fae,0xffc928,0x7fd3ff,0x7fe0a8];for(let k=0;k<4;k++)burst(P.pos.x,P.pos.y+1.2,P.pos.z,cores[k],9,.2);jingle();
  if(first&&n<NODES-1)cur=n+1;
  let t,p;
  if(boss&&D.isl===5){t='Você salvou as ilhas!';p='A Cuca foi derrotada e o folclore está em paz. Você zerou Capi na Ilha!'}
- else if(boss){t='Você venceu '+(D.isl===2||D.isl===4||D.isl===5?'a ':'o ')+I.boss+'!';p=first?ISL[D.isl+1].name+' foi liberada no mapa.':'Chefe derrotado de novo.'}
+ else if(boss){t='Você venceu '+(D.isl===2||D.isl===4||D.isl===5?'a ':'o ')+I.boss+'!';p=first?ISL[D.isl+1].name+' foi liberada no mapa.'+(D.isl===2?' Parabéns, você já passou da metade das ilhas!':''):'Chefe derrotado de novo.'}
  else{t='Fase completa!';p='Caixas '+cratesBroken+'/'+D.totalCrates+' · Mangas '+fruitsGot+'.'+(first?(D.k===4?' O chefe da ilha foi liberado!':' A próxima fase foi liberada.'):'')}
- showMsg(t,p,'Voltar para o mapa',toHub);
+ const st='★'.repeat(stars)+'☆'.repeat(3-stars);
+ const dica=stars<3?(boss?'Perca menos vidas para ganhar 3 estrelas.':'Pegue as mangas e quebre todas as caixas para ganhar 3 estrelas.'):'Perfeito, '+nome()+'!';
+ showMsg(t,st+'\n'+p+'\n'+dica,'Voltar para o mapa',toHub);
 }
 function gotFruit(){fruitsGot++;sfx('fruit');if(fruitsGot>=lifeAt){lifeAt+=50;lives++;sfx('life');banner('Vida extra!','',1.2)}hud()}
 function breakCrate(c){c.alive=false;c.m.visible=false;cratesBroken++;burst(c.x,c.y,c.z,0xd4934a,7,.22);sfx('crate');gotFruit()}

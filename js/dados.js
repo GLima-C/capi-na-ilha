@@ -30,6 +30,22 @@ const TYPE_LABEL={front:'corrida para frente',side:'fase lateral',climb:'subida 
 const TYPE_TIP={front:'Siga em frente até o anel dourado',side:'Vá para a direita até o anel dourado',climb:'Suba até o topo! Caixas amarelas dão superpulo'};
 const NODES=36;
 
-let save={u:1,c:{}};
-try{const s=JSON.parse(localStorage.getItem('capi2_save')||'null');if(s&&s.u)save={u:clamp(s.u,1,NODES),c:s.c||{},ch:s.ch||0}}catch(e){}
+let save={u:1,c:{},s:{},seen:{}};
+try{const s=JSON.parse(localStorage.getItem('capi2_save')||'null');if(s&&s.u)save={u:clamp(s.u,1,NODES),c:s.c||{},ch:s.ch||0,s:s.s||{},seen:s.seen||{}}}catch(e){}
 function store(){try{localStorage.setItem('capi2_save',JSON.stringify(save))}catch(e){}}
+
+/* Histórias curtas do folclore: aparecem uma vez, na primeira fase de cada ilha e antes de cada chefe. */
+const HIST=[
+ ['O Saci-Pererê é um menino levado, de uma perna só e gorro vermelho. Ele espalhou redemoinhos pela Ilha do Coqueiral e escondeu as mangas! Vamos atrás dele?','Lá vem o Saci! Desvie dos redemoinhos. Quando ele cansar, pule nele ou gire!'],
+ ['Na Ilha da Mata mora o Curupira, o guardião da floresta. Os pés dele são virados para trás, para confundir quem tenta segui-lo!','Fique na frente de uma árvore. Quando o Curupira bater nela, ele fica tonto. Aí é a sua vez!'],
+ ['Na Lagoa vive a Iara, a mãe-d\'água, que canta lindas canções. Mas o canto dela está fazendo ondas por toda parte!','Pule as ondas do canto ou suba nas pedras. Quando a Iara descansar na pedra, acerte!'],
+ ['O Boitatá é uma cobra de fogo com olhos enormes que protege os campos. Ele acordou o vulcão da Ilha do Fogo!','Fuja do corpo de fogo. Quando a cabeça ficar presa no chão, gire nela!'],
+ ['Nas noites da Serra galopa a Mula sem Cabeça, com fogo no lugar da cabeça! Cuidado com as chamas no chão.','Saia do caminho quando ela correr e pule a onda de fogo. Quando ela cansar, acerte!'],
+ ['A Cuca mora num castelo e prepara poções no caldeirão. Ela quer as mangas de todas as ilhas! Esta é a última aventura!','Desvie das poções. Quando a Cuca for mexer o caldeirão, é a sua chance!']
+];
+ISL.forEach((I,i)=>{I.story=HIST[i][0];I.bossStory=HIST[i][1]});
+/* Frases de incentivo no meio e perto do fim das fases. {n} vira o nome do personagem. */
+const FRASES_MEIO=['Muito bem, {n}! Já está na metade!','Parabéns! Continue assim!','Você está indo muito bem!','Que pulo bonito! Metade já foi!'];
+const FRASES_FIM=['Estamos quase lá!','Falta pouquinho, {n}!','Quase chegando!','Só mais um pouco!'];
+function nome(){return save.ch?'Bia':'Capi'}
+function frase(l){return l[(Math.random()*l.length)|0].replace('{n}',nome())}

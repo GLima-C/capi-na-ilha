@@ -46,7 +46,7 @@ function bossHit(nx,nz){
  const b=B;b.hp--;b.vuln=false;sfx('boss');burst(b.x,b.y+1,b.z,0xffffff,10,.25);bossBar();
  P.vel.set(nx*9,10,nz*9);P.on=false;P.inv=Math.max(P.inv,.6);
  if(b.hp<=0){b.st='dead';b.t=1.5;banner('Acertou!','',1);return}
- b.ph++;banner('Acertou!',b.hp+(b.hp>1?' golpes':' golpe')+' para vencer',1.2);
+ b.ph++;banner(b.hp===1?'Falta só um!':'Acertou!',b.hp===1?frase(FRASES_FIM):b.hp+' golpes para vencer',1.4);
  const i=b.i;
  if(i===0){burst(b.x,b.y+1,b.z,0x8a8a8a,10);const a=rnd()*TAU;b.x=Math.cos(a)*5;b.z=Math.sin(a)*5;b.y=0;b.st='hop';b.n=0;b.hop=null}
  else if(i===1){b.st='aim';b.t=1.2}

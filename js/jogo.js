@@ -28,7 +28,7 @@ function updPlay(dt){
  P.vel.x+=(ix*sp-P.vel.x)*Math.min(1,a*dt);P.vel.z+=(iz*sp-P.vel.z)*Math.min(1,a*dt);
  if(P.on)P.coy=.14;else P.coy-=dt;
  if(inp.jq){inp.jq=false;P.jb=.2}
- if(P.jb>0){P.jb-=dt;if(P.coy>0){P.vel.y=12;P.coy=0;P.on=false;P.jb=0;P.boost=false;sfx('jump')}}
+ if(P.jb>0){P.jb-=dt;if(P.coy>0){P.vel.y=13;P.coy=0;P.on=false;P.jb=0;P.boost=false;sfx('jump')}}
  if(inp.sq){inp.sq=false;if(P.spinCD<=0){P.spinT=.45;P.spinCD=.6;sfx('spin')}}
  if(inp.pq){inp.pq=false;pause();return}
  P.spinT-=dt;P.spinCD-=dt;P.inv-=dt;
@@ -37,9 +37,18 @@ function updPlay(dt){
  P.pos.addScaledVector(P.vel,dt);
  if(T==='boss'){const rr=Math.hypot(P.pos.x,P.pos.z);if(rr>9){P.pos.x*=9/rr;P.pos.z*=9/rr}}// arena do chefe tem borda: criança não cai
  if(lane&&Math.abs(P.pos.z)>.6){P.pos.z=Math.sign(P.pos.z)*.6;P.vel.z=0}
- P.on=false;P.gp=null;
+ const wasOn=P.on;P.on=false;P.gp=null;
  for(const p of D.plats){if(p.gone)continue;
-  if(P.vel.y<=0&&inside(p,P.pos.x,P.pos.z,.28)&&prevY>=p.y-.06&&P.pos.y<=p.y){P.pos.y=p.y;P.vel.y=0;P.on=true;P.gp=p;break}}
+  if(P.vel.y<=0&&inside(p,P.pos.x,P.pos.z,.35)&&prevY>=p.y-.06&&P.pos.y<=p.y){P.pos.y=p.y;P.vel.y=0;P.on=true;P.gp=p;
+   // Pousou na pontinha? Puxa um pouco para dentro do piso para não escorregar e cair.
+   if(!wasOn&&!p.circ){const ex=Math.abs(P.pos.x-p.x)-(p.w/2-.25),ez=Math.abs(P.pos.z-p.z)-(p.d/2-.25);
+    if(ex>0)P.pos.x-=Math.sign(P.pos.x-p.x)*ex;if(ez>0)P.pos.z-=Math.sign(P.pos.z-p.z)*ez}
+   break}}
+ // Ajuda na borda: se os pés ficaram um pouquinho abaixo do piso, a capivara sobe nele em vez de cair.
+ if(!P.on&&P.vel.y<=3)for(const p of D.plats){if(p.gone)continue;const dy=p.y-P.pos.y;
+  if(dy>0&&dy<.5&&inside(p,P.pos.x,P.pos.z,.3)){P.pos.y=p.y;P.vel.y=0;P.on=true;P.gp=p;
+   if(!p.circ){const ex=Math.abs(P.pos.x-p.x)-(p.w/2-.25),ez=Math.abs(P.pos.z-p.z)-(p.d/2-.25);if(ex>0)P.pos.x-=Math.sign(P.pos.x-p.x)*ex;if(ez>0)P.pos.z-=Math.sign(P.pos.z-p.z)*ez}
+   break}}
  // Lados das plataformas são sólidos: a capivara não atravessa o terreno.
  for(const p of D.plats){if(p.gone||p.circ||p.thin||p.cr||p.mv)continue;
   if(P.pos.y<p.y-.06&&inside(p,P.pos.x,P.pos.z,.32)){
@@ -76,6 +85,9 @@ function updPlay(dt){
  for(const c of D.cps){if(c.hit)continue;
   const ok=c.ax==='y'?(P.on&&Math.abs(P.pos.y-c.y)<.1&&Math.abs(P.pos.x-c.x)<c.w/2):c.ax==='x'?(P.pos.x>c.x&&P.pos.y>c.y-1):(P.pos.z<c.z&&Math.abs(P.pos.x-c.x)<c.w/2+1);
   if(ok){c.hit=true;respawn={x:c.x,y:c.y,z:c.z};c.flag.material=M(0xffc928);sfx('cp');banner('Ponto salvo!','',1)}}
+ // Frases de incentivo no meio e perto do fim da fase
+ if(D.goal){const g=D.goal,pr=T==='front'?(-1-P.pos.z)/(-1-g.z):T==='side'?(P.pos.x-1)/(g.x-1):P.pos.y/Math.max(1,g.y);
+  if(!D.half&&pr>.5){D.half=1;banner(frase(FRASES_MEIO),'',1.8);sfx('cp')}else if(D.half&&!D.near&&pr>.85){D.near=1;banner(frase(FRASES_FIM),'',1.6)}}
  if(D.ring){D.ring.rotation.y+=dt*2;if(Math.hypot(P.pos.x-D.goal.x,P.pos.z-D.goal.z)<1.4&&Math.abs(P.pos.y-D.goal.y)<1.6){win();return}}
  if(B){if(updBoss(dt)&&P.inv<=0){hurt();return}if(mode!=='play')return;if(B.st!=='dead'&&B.st!=='gone'&&bossTouch()){hurt();return}if(updHz(dt)&&P.inv<=0){hurt();return}}
  if(P.pos.y<-4){hurt();return}
@@ -88,11 +100,11 @@ function updPlay(dt){
  capi.visible=P.inv>0?Math.floor(time*14)%2===0:true;
  let gy=-99;for(const p of D.plats)if(!p.gone&&inside(p,P.pos.x,P.pos.z,0)&&p.y<=P.pos.y+.05&&p.y>gy)gy=p.y;
  shadow.visible=gy>-99;if(gy>-99)shadow.position.set(P.pos.x,gy+.02,P.pos.z);
- const c=camTarget();cam.position.lerp(c.p,Math.min(1,dt*5));camLook.lerp(c.l,Math.min(1,dt*7));cam.lookAt(camLook);
+ const c=camTarget();cam.position.lerp(c.p,Math.min(1,dt*5));camLook.lerp(c.l,Math.min(1,dt*7));cam.lookAt(camLook);updBorboletas(dt,lane);
 }
 
 function updHub(dt){
- time+=dt;
+ time+=dt;updBorboletas(dt,false);
  const hx=Math.abs(inp.x)>.5?Math.sign(inp.x):0,hz=Math.abs(inp.z)>.5?-Math.sign(inp.z):0;
  if(hx&&!hubHeld)sel(hx);else if(hz&&!hubHeld)selIsl(hz);hubHeld=!!(hx||hz);
  if(inp.jq){inp.jq=false;startNode(cur);return}

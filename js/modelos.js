@@ -31,7 +31,28 @@ function makeCapi(v){
  g.userData={b,legs};scene.add(g);return g;
 }
 let capi=makeCapi(save.ch||0);
-function setChar(v){const old=capi;capi=makeCapi(v);capi.position.copy(old.position);capi.rotation.y=old.rotation.y;scene.remove(old);save.ch=v;store()}
+function setChar(v){const old=capi;capi=makeCapi(v);capi.position.copy(old.position);capi.rotation.y=old.rotation.y;scene.remove(old);save.ch=v;store();document.body.classList.toggle('bia',v===1);if(typeof hubFlores!=='undefined')for(const f of hubFlores)f.visible=v===1}
+
+/* Enfeites da Bia: flores (canteiros leves, 2 objetos por canteiro) e borboletas que voam perto da personagem. */
+const FLOR_CORES=[0xff6fae,0xc77dff,0xffd23f,0xff9ecb,0x7fd3ff];
+function canteiro(par,pts){
+ const n=Math.max(1,pts.length),pet=new THREE.InstancedMesh(SPH,new THREE.MeshLambertMaterial({color:0xffffff}),n),cen=new THREE.InstancedMesh(SPH,new THREE.MeshLambertMaterial({color:0xffe066}),n);
+ const m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),sc=new THREE.Vector3(),c=new THREE.Color();
+ pts.forEach((t,i)=>{p.set(t[0],t[1]+.07,t[2]);sc.set(.55,.12,.55);m.compose(p,q,sc);pet.setMatrixAt(i,m);pet.setColorAt(i,c.setHex(FLOR_CORES[i%FLOR_CORES.length]));p.y+=.05;sc.set(.15,.1,.15);m.compose(p,q,sc);cen.setMatrixAt(i,m)});
+ pet.count=cen.count=pts.length;const g=new THREE.Group();g.add(pet);g.add(cen);par.add(g);return g;
+}
+const borbs=[];
+for(let i=0;i<8;i++){const g=new THREE.Group(),c=FLOR_CORES[i%5];mk(BOX,0x3a2a4a,0,0,0,.06,.06,.3,g);
+ g.userData={w:[mk(BOX,c,-.2,0,0,.36,.02,.3,g),mk(BOX,c,.2,0,0,.36,.02,.3,g)],ph:i*.8,r:2+(i%3)*1.1,h:1+(i%4)*.5,s:.4+i*.07};g.visible=false;scene.add(g);borbs.push(g)}
+let borbT=0;
+function updBorboletas(dt,lane){
+ const on=save.ch===1;borbT+=dt;
+ for(const b of borbs){b.visible=on;if(!on)continue;const u=b.userData,a=borbT*u.s+u.ph,c=capi.position;
+  // nunca entre a câmera e a personagem: voam à frente e dos lados
+  b.position.set(c.x+Math.cos(a)*u.r,c.y+u.h+Math.sin(borbT*2+u.ph)*.3,lane?-1.6-Math.abs(Math.sin(a))*1.5:c.z-1.2-Math.abs(Math.sin(a))*u.r);
+  b.rotation.y=-a;u.w[0].rotation.z=Math.sin(borbT*18+u.ph)*.8;u.w[1].rotation.z=-u.w[0].rotation.z}
+}
+document.body.classList.toggle('bia',save.ch===1);
 
 /* ================= inimigos e chefes (modelos) ================= */
 function eMesh(k){

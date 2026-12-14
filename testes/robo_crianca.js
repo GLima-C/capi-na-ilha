@@ -63,7 +63,8 @@ window.__mkBot=function(seed){
  };
 };
 window.__run=function(n,seed,maxT){
- save.u=36;startNode(n);window.__bot=__mkBot(seed);let t=0,deaths=0,L=lives;
+ save.u=36;for(let i=0;i<6;i++){save.seen['i'+i]=save.seen['b'+i]=1}// pula as histórias
+ startNode(n);window.__bot=__mkBot(seed);let t=0,deaths=0,L=lives;
  while(t<maxT){if(mode==='play')updPlay(1/60);else if(mode==='pause')resume();else break;t+=1/60;if(lives<L)deaths++;L=lives}
  window.__bot=null;const r={n,t:+t.toFixed(1),deaths,ok:mode==='msg'&&lives>0&&/completa|venceu|salvou/.test(document.getElementById('mT').textContent),res:mode==='play'?'tempo esgotado':document.getElementById('mT').textContent};
  return r;

@@ -69,3 +69,14 @@ button{font:inherit;color:#fff;cursor:pointer}
 #msg button.alt2{background:#6a6a7a;font-size:17px;min-height:44px}
 #hubui #musBtn{background:#3fae4a;min-width:44px}
 #hubui #musBtn.off{background:#777;text-decoration:line-through}
+#msg p{white-space:pre-line}
+/* Cores quando a Bia é escolhida */
+body.bia #hud span{background:rgba(150,40,120,.6)}
+body.bia #hubui{background:rgba(110,30,95,.8);border-color:#5a1a4a}
+body.bia #hubui #playBtn{background:#c45fd0}
+body.bia #banner b{color:#ffc2ea}
+body.bia #msg h2{color:#c45fd0}
+body.bia #msg .box{background:#fff0fa}
+body.bia #msg button{background:#c45fd0}
+body.bia #msg button.alt{background:#7f6fe0}
+body.bia #msg button.alt2{background:#8a6a8a}

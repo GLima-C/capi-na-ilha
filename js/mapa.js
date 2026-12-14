@@ -2,9 +2,10 @@
 /* ================= mapa das ilhas ================= */
 const hub=new THREE.Group();scene.add(hub);
 const NL=[[-9,5],[-5,-1],[-1,4],[3,-2],[7,3],[10.5,-4]];
-const nodes=[],islG=[];
+const nodes=[],islG=[],hubFlores=[];
 ISL.forEach((I,i)=>{
  const g=new THREE.Group();g.position.x=i*40;hub.add(g);islG.push(g);
+ {const r=rng(300+i),pts=[];while(pts.length<26){const a=r()*TAU,rr=3+r()*9.5,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!NL.some(([nx,nz])=>Math.hypot(nx-x,nz-z)<1.8))pts.push([x,.05,z])}const f=canteiro(g,pts);f.visible=save.ch===1;hubFlores.push(f)}
  mk(CYL,I.sand,0,-.5,0,34,.9,32,g);mk(CYL,I.top,0,-.2,0,28,.5,26,g);
  const r=rng(77+i*13);let n=0,tries=0;
  while(n<11&&tries<80){tries++;const a=r()*TAU,rr=4+r()*9,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(NL.some(([nx,nz])=>Math.hypot(nx-x,nz-z)<3.2))continue;deco(I.deco,x,.05,z,.8+r()*.4,g);n++}
@@ -22,9 +23,10 @@ let cur=0,hubFrom=new THREE.Vector3(),hubDur=.5,hubT=1,hubHeld=false;
 function refreshHub(){
  nodes.forEach((n,i)=>{const done=i<save.u-1,open=i<save.u;n.pad.material.color.setHex(done?0x3fae4a:open?(n.k===5?0xe8432e:0xffc928):0x8a8a8a);n.f.visible=done});
  const n=nodes[cur],I=ISL[n.isl],done=cur<save.u-1,c=save.c[cur];
- $('hIsl').textContent='Ilha '+(n.isl+1)+' de 6: '+I.name;
+ const totS=Object.values(save.s).reduce((a,b)=>a+b,0);
+ $('hIsl').textContent='Ilha '+(n.isl+1)+' de 6: '+I.name+' · ★ '+totS+'/108';
  $('lvName').textContent=n.k<5?('Fase '+(n.isl+1)+'-'+(n.k+1)+': '+I.names[n.k]):('Chefe: '+I.boss);
- $('lvInfo').textContent=(n.k<5?TYPE_LABEL[I.types[n.k]]+' · ':'')+(done?('concluída'+(c!==undefined&&n.k<5?' · caixas '+c:'')):'aperte ✕ para jogar')+'. ▲▼ troca de ilha.';
+ $('lvInfo').textContent=(n.k<5?TYPE_LABEL[I.types[n.k]]+' · ':'')+(done?((save.s[cur]?'★'.repeat(save.s[cur])+'☆'.repeat(3-save.s[cur])+' · ':'')+'concluída'+(c!==undefined&&n.k<5?' · caixas '+c:'')):'aperte ✕ para jogar')+'. ▲▼ troca de ilha.';
  setSky(I);
 }
 function goNode(n){

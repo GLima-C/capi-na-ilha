@@ -7,7 +7,10 @@ Jogo de plataforma 3D para celular. Uma capivara atravessa 6 ilhas, cada uma com
 - Para crianças de até 10 anos, meninos e meninas (dá para jogar com o Capi ou com a Bia).
 - Desafiador no ponto certo: nem frustrante, nem fácil demais. As primeiras ilhas quase não tiram vida; as últimas pedem mais atenção.
 - Sem anúncios, sem compras dentro do jogo, sem pedir para instalar nada e sem coletar dados. A ideia é um jogo pago e barato, feito para pais confiarem.
-- 100% brasileiro: folclore, músicas com ritmo de baião e forró, e uma capivara como heroína.
+- 100% brasileiro: folclore (cada ilha começa com uma historinha do personagem), e uma capivara como heroína.
+- Frases de incentivo no meio e perto do fim de cada fase, e de 1 a 3 estrelas por etapa (108 no total).
+- Com a Bia, o mapa e as fases ganham flores, borboletas e cores rosa e lilás.
+- A música é clássica de domínio público, tocada em 8 bits pelo próprio jogo: sem risco de direitos autorais.
 
 Jogar: https://glima-c.github.io/capi-na-ilha/ (depois de ativar o GitHub Pages)
 
@@ -23,10 +26,10 @@ Jogar: https://glima-c.github.io/capi-na-ilha/ (depois de ativar o GitHub Pages)
 |---|---|
 | `index.html` | Telas e botões (título, mapa, controle, mensagens) |
 | `css/estilo.css` | Visual dos botões, do controle e dos textos |
-| `js/dados.js` | **Ilhas, nomes das fases, chefes, cores, dicas, tipo de cada fase e progresso salvo** |
+| `js/dados.js` | **Ilhas, nomes das fases, chefes, cores, dicas, historinhas do folclore, frases de incentivo, tipo de cada fase e progresso salvo** |
 | `js/motor.js` | Tela 3D, câmera, luzes, céu e mar |
 | `js/modelos.js` | Modelos 3D: Capi e Bia, inimigos, chefes, árvores, palmeiras, efeitos sonoros |
-| `js/musica.js` | Trilha sonora (mapa, fases de dia, fases de noite, chefes), tocada pelo próprio jogo |
+| `js/musica.js` | Trilha em 8 bits de música clássica de domínio público: Ode à Alegria (Beethoven) no mapa, Pequena Serenata Noturna (Mozart) nas ilhas de dia, Cânone em Ré (Pachelbel) nas de noite e Na Gruta do Rei da Montanha (Grieg) nos chefes |
 | `js/controles.js` | Direcional e botões na tela, teclado no computador |
 | `js/mapa.js` | Mapa das ilhas e painel de seleção de fase |
 | `js/fases.js` | Como cada fase é montada (frente, lateral, subida, arena de chefe) |
