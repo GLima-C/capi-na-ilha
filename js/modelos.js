@@ -11,6 +11,14 @@ function deco(k,x,y,z,s,par){
  else if(k==='reed'){for(let i=0;i<4;i++)mk(CYL,0x6f9f3a,x+(i-1.5)*.3*s,y+.9*s,z+(i%2)*.3*s,.08*s,1.8*s,.08*s,par);mk(CYL,0x3faa55,x+.9*s,y+.05,z+.6*s,1.3*s,.06,1.3*s,par);mk(SPH,0xff8fb0,x+.9*s,y+.18,z+.6*s,.35*s,.25*s,.35*s,par)}
  else if(k==='rock'){mk(CONE,0x3a2a24,x,y+1.2*s,z,1.8*s,2.4*s,1.8*s,par);mk(SPH,ME(0xff7a2a),x+.7*s,y+.05,z+.5*s,.7*s,.15,.7*s,par)}
  else if(k==='pine'){mk(CYL,0x4a3020,x,y+.5*s,z,.3*s,1*s,.3*s,par);for(let i=0;i<3;i++)mk(CONE,0x1f4a2f,x,y+(1.3+i*.8)*s,z,(2-i*.5)*s,1.4*s,(2-i*.5)*s,par)}
+ else if(k==='acai'){for(let i=0;i<2;i++){const ox=(i-.5)*.7*s,t=mk(CYL,0x7a5a3a,x+ox,y+1.8*s,z,.14*s,3.6*s,.14*s,par);t.rotation.z=(i-.5)*.12;
+   for(let j=0;j<4;j++){const a=j/4*TAU+i,l=mk(BOX,0x3f9f3a,x+ox*1.3+Math.cos(a)*.55*s,y+3.6*s,z+Math.sin(a)*.55*s,1.2*s,.06*s,.3*s,par);l.rotation.order='YZX';l.rotation.y=-a;l.rotation.z=-.4}
+   mk(SPH,0x5a1f6a,x+ox*1.3,y+3.3*s,z+.15*s,.35*s,.45*s,.35*s,par)}}
+ else if(k==='bandeira'){mk(CYL,0x8a5a2b,x-1.4*s,y+1.4*s,z,.12*s,2.8*s,.12*s,par);mk(CYL,0x8a5a2b,x+1.4*s,y+1.4*s,z,.12*s,2.8*s,.12*s,par);
+   const cs=[0xe8432e,0xffc928,0x3fae4a,0x2a7ff0,0xff6fae];for(let i=0;i<5;i++){const f=mk(CONE,cs[i],x+(i-2)*.55*s,y+2.5*s,z,.4*s,.5*s,.06,par);f.rotation.z=PI}
+   mk(CYL,0xff7a1a,x,y+.2,z+1*s,.9*s,.25,.9*s,par)}
+ else if(k==='castanheira'){mk(CYL,0x5a3a22,x,y+2.2*s,z,.7*s,4.4*s,.7*s,par);for(let i=0;i<3;i++){const a=i/3*TAU,r=mk(BOX,0x5a3a22,x+Math.cos(a)*.5*s,y+.5*s,z+Math.sin(a)*.5*s,.25*s,1*s,.9*s,par);r.rotation.y=-a}
+   mk(SPH,0x2a5a2a,x,y+4.8*s,z,3.4*s,1.6*s,3.4*s,par);mk(SPH,0x3a7a34,x+.6*s,y+5.4*s,z-.3*s,1.8*s,1*s,1.8*s,par)}
  else if(k==='tower'){mk(CYL,0x6a6a75,x,y+2*s,z,1.6*s,4*s,1.6*s,par);mk(CONE,0x5a2a7a,x,y+4.8*s,z,2*s,1.6*s,2*s,par);mk(BOX,ME(0xffd24a),x,y+2.8*s,z+.8*s,.3*s,.5*s,.05,par)}
 }
 function eyes(g,y,z,s,x){s=s||.16;x=x||.15;mk(SPH,0xffffff,-x,y,z,s,s,s,g);mk(SPH,0xffffff,x,y,z,s,s,s,g);mk(SPH,0x111111,-x,y+.01,z-s*.45,s*.5,s*.5,s*.5,g);mk(SPH,0x111111,x,y+.01,z-s*.45,s*.5,s*.5,s*.5,g)}
@@ -67,6 +75,12 @@ function eMesh(k){
  else if(k==='tatu'){m(SPH,0x8a8a8a,0,.4,0,.9,.7,1.1);for(let i=-1;i<=1;i++)m(BOX,0x6a6a6a,0,.48,i*.25,.92,.62,.06);m(SPH,0xc9a07a,0,.32,-.58,.35,.3,.42);eyes(g,.45,-.72,.1,.1)}
  else if(k==='bat'){m(SPH,0x3a2a4a,0,.35,0,.55,.5,.5);g.userData.w=[m(BOX,0x3a2a4a,-.55,.35,0,.75,.05,.42),m(BOX,0x3a2a4a,.55,.35,0,.75,.05,.42)];m(SPH,ME(0xff3a3a),-.12,.42,-.24,.1,.1,.1);m(SPH,ME(0xff3a3a),.12,.42,-.24,.1,.1,.1)}
  else if(k==='slime'){m(SPH,0x9a4fdf,0,.35,0,1,.7,1);eyes(g,.55,-.38,.2,.18)}
+ else if(k==='tucano'){m(SPH,0x1a1a1a,0,.45,0,.6,.75,.7);m(SPH,0xffffff,0,.5,-.22,.4,.45,.3);m(BOX,0xff8a1a,0,.62,-.6,.2,.22,.55);m(BOX,0x1a1a1a,0,.66,-.9,.08,.1,.06);eyes(g,.72,-.25,.14,.12);m(BOX,0xffc928,-.1,.1,0,.08,.2,.08);m(BOX,0xffc928,.1,.1,0,.08,.2,.08)}
+ else if(k==='piranha'){m(SPH,0xb0b8c8,0,.35,0,.5,.8,.7);m(SPH,0xe8432e,0,.15,-.05,.45,.45,.6);m(CONE,0xb0b8c8,0,.35,.42,.12,.4,.4);for(const x of [-.1,.1])m(CONE,0xffffff,x,.2,-.32,.07,.12,.07);eyes(g,.5,-.25,.16,.13)}
+ else if(k==='galinha'){m(SPH,0xf8f4ec,0,.45,0,.75,.7,.85);m(SPH,0xf8f4ec,0,.85,-.3,.45,.45,.45);m(BOX,0xe8432e,0,1.1,-.3,.08,.2,.3);m(CONE,0xffb000,0,.83,-.58,.12,.2,.12).rotation.x=-PI/2;eyes(g,.92,-.45,.12,.12);m(BOX,0xffb000,-.12,.08,0,.08,.16,.08);m(BOX,0xffb000,.12,.08,0,.08,.16,.08)}
+ else if(k==='pipoca'){m(SPH,0xfff6d8,0,.4,0,.7,.6,.7);for(let i=0;i<5;i++){const a=i/5*TAU;m(SPH,0xfff0c0,Math.cos(a)*.3,.45+(i%2)*.18,Math.sin(a)*.3,.4,.36,.4)}eyes(g,.55,-.36,.16,.14)}
+ else if(k==='quati'){m(SPH,0xa0683a,0,.38,0,.6,.55,1);m(SPH,0xc9945a,0,.42,-.55,.4,.36,.5);m(SPH,0x2a1a10,0,.4,-.82,.12,.12,.12);eyes(g,.55,-.68,.12,.1);for(let i=0;i<4;i++)m(BOX,i%2?0x3a2414:0xc9945a,0,.45+i*.2,.6+i*.05,.16,.2,.16)}
+ else if(k==='arara'){m(SPH,0xe8302a,0,.35,0,.5,.55,.65);m(BOX,0xffc928,0,.32,-.38,.14,.14,.2);m(BOX,0x2a5fd0,0,.3,.5,.14,.08,.6);g.userData.w=[m(BOX,0x2a5fd0,-.5,.4,0,.65,.05,.4),m(BOX,0x2a5fd0,.5,.4,0,.65,.05,.4)];eyes(g,.48,-.25,.12,.1)}
  return g;
 }
 function bossMesh(i,s){
@@ -99,6 +113,26 @@ function bossMesh(i,s){
   m(BOX,0x3a2a1a,0,1.3,0,.9,.85,2);for(const [x,z] of [[-.3,-.75],[.3,-.75],[-.3,.75],[.3,.75]])m(CYL,0x2a1a10,x,.5,z,.22,1,.22);
   const n=m(BOX,0x3a2a1a,0,1.85,-1,.55,.8,.5);n.rotation.x=-.5;const tl=m(BOX,0x1a120a,0,1.3,1.15,.15,.7,.15);tl.rotation.x=.6;
   U.fire=[];for(let k=0;k<4;k++)U.fire.push(m(CONE,ME(k%2?0xff5a1a:0xffc24a),(k-1.5)*.14,2.55,-1.2,.35,.9,.35));
+ }else if(i===6){// Boto-cor-de-rosa (com o chapéu branco da lenda)
+  m(SPH,0xff9ec4,0,.75,0,1.2,1.05,2.3);m(SPH,0xffc0d8,0,.55,-.2,.9,.6,1.6);m(SPH,0xffb0d0,0,.62,-1.3,.42,.34,.8);
+  eyes(g,1.02,-.82,.2,.3);const fin=m(CONE,0xff86b4,0,1.35,.35,.25,.7,.7);fin.rotation.x=.4;
+  m(BOX,0xff86b4,0,.75,1.25,.25,.25,.5);m(BOX,0xff86b4,0,.8,1.5,1.1,.08,.4);
+  const fl=m(BOX,0xff86b4,-.65,.45,-.2,.6,.08,.35);fl.rotation.z=.5;const fr=m(BOX,0xff86b4,.65,.45,-.2,.6,.08,.35);fr.rotation.z=-.5;
+  m(CYL,0xffffff,0,1.32,-.35,1.15,.06,1.15);m(CYL,0xffffff,0,1.52,-.35,.62,.42,.62);m(CYL,0xe8432e,0,1.4,-.35,.64,.1,.64);
+ }else if(i===7){// Boi-Bumbá (saia colorida, estrela na testa)
+  m(BOX,0x2a1a3a,0,1.35,0,1,.75,1.9);m(CYL,0xe8432e,0,.72,0,1.7,1,2.3);
+  const cs=[0xffc928,0x3fae4a,0x2a7ff0,0xff6fae,0xffffff,0xc77dff];U.fitas=[];
+  for(let k=0;k<12;k++){const a=k/12*TAU;U.fitas.push(m(BOX,cs[k%6],Math.cos(a)*.88,.3,Math.sin(a)*1.18,.18,.5,.06))}
+  for(let k=0;k<6;k++)m(SPH,ME(cs[k]),Math.cos(k)*.5,1.5,Math.sin(k)*.8-.1,.16,.16,.16);
+  m(BOX,0xf4f0e8,0,1.9,-1.1,.62,.6,.62);m(BOX,0xe8d8c8,0,1.75,-1.45,.42,.3,.12);eyes(g,2.05,-1.42,.17,.15);
+  const h1=m(CONE,0xfff0c8,-.42,2.3,-1.1,.16,.5,.16);h1.rotation.z=.7;const h2=m(CONE,0xfff0c8,.42,2.3,-1.1,.16,.5,.16);h2.rotation.z=-.7;
+  m(SPH,ME(0xffd23f),0,2.08,-1.42,.2,.2,.06);
+ }else if(i===8){// Mapinguari (gigante peludo de um olho só e boca na barriga)
+  m(SPH,0x7a4426,0,1.7,0,1.9,2.4,1.5);m(SPH,0x8a5430,0,2.95,-.05,1.3,1.1,1.2);
+  m(SPH,0xffffff,0,3.05,-.55,.55,.55,.3);m(SPH,0x2a6a2a,0,3.05,-.68,.28,.28,.1);m(SPH,0x111111,0,3.05,-.72,.14,.14,.06);
+  m(BOX,0x3a1a10,0,1.5,-.72,.9,.45,.1);for(const x of [-.25,0,.25])m(BOX,0xffffff,x,1.68,-.76,.14,.12,.05);
+  U.arms=[];for(const x of [-1.05,1.05]){const a=new THREE.Group();a.position.set(x,2.3,0);g.add(a);mk(SPH,0x7a4426,0,-.6,0,.5,1.4,.5,a);mk(SPH,0x5a3018,0,-1.3,-.1,.55,.4,.55,a);U.arms.push(a)}
+  mk(CYL,0x5a3018,-.5,.3,0,.5,.6,.5,g);mk(CYL,0x5a3018,.5,.3,0,.5,.6,.5,g);
  }else{// Cuca
   m(CONE,0x5a2a7a,0,1.05,0,1.5,2.1,1.5);m(CYL,0x7a3a9a,0,1.7,0,1,.25,1);
   m(SPH,0xe8c9a8,0,2.35,0,.8,.8,.8);m(SPH,0xf0f0f0,0,2.6,.15,.9,.55,.85);m(SPH,0xf0f0f0,0,2.95,.35,.45,.45,.45);

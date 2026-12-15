@@ -1,6 +1,6 @@
 # Capi na Ilha
 
-Jogo de plataforma 3D para celular. Uma capivara atravessa 6 ilhas, cada uma com 5 fases e 1 chefe do folclore brasileiro (Saci, Curupira, Iara, Boitatá, Mula sem Cabeça e Cuca). Roda no navegador, funciona offline e não tem anúncios.
+Jogo de plataforma 3D para celular. Uma capivara atravessa 9 ilhas, cada uma com 5 fases e 1 chefe do folclore brasileiro (Saci, Curupira, Iara, Boitatá, Mula sem Cabeça, Cuca, Boto-cor-de-rosa, Boi-Bumbá e Mapinguari). As 3 últimas ilhas (Rio, Arraiá e Floresta Antiga) aparecem no mapa depois que a Cuca é derrotada. Roda no navegador, funciona offline e não tem anúncios.
 
 ## Visão do jogo
 
@@ -8,7 +8,7 @@ Jogo de plataforma 3D para celular. Uma capivara atravessa 6 ilhas, cada uma com
 - Desafiador no ponto certo: nem frustrante, nem fácil demais. As primeiras ilhas quase não tiram vida; as últimas pedem mais atenção.
 - Sem anúncios, sem compras dentro do jogo, sem pedir para instalar nada e sem coletar dados. A ideia é um jogo pago e barato, feito para pais confiarem.
 - 100% brasileiro: folclore (cada ilha começa com uma historinha do personagem), e uma capivara como heroína.
-- Frases de incentivo no meio e perto do fim de cada fase, e de 1 a 3 estrelas por etapa (108 no total).
+- Frases de incentivo no meio e perto do fim de cada fase, e de 1 a 3 estrelas por etapa (162 no total).
 - Com a Bia, o mapa e as fases ganham flores, borboletas e cores rosa e lilás.
 - A música é clássica de domínio público, tocada em 8 bits pelo próprio jogo: sem risco de direitos autorais.
 
@@ -43,7 +43,7 @@ Jogar: https://glima-c.github.io/capi-na-ilha/ (depois de ativar o GitHub Pages)
 
 - **Trocar nome de fase, ilha ou dica de chefe:** `js/dados.js`, na lista `ISL`.
 - **Mudar a ordem dos tipos de fase de uma ilha:** `types` em `js/dados.js` (`front` = para frente, `side` = lateral, `climb` = subida).
-- **Deixar as fases mais fáceis ou difíceis:** em `js/fases.js`, o valor `d` vai de 0 (primeira fase) a 1 (última). Ele controla tamanho dos buracos, quantidade de inimigos, plataformas que se mexem e que caem.
+- **Deixar as fases mais fáceis ou difíceis:** em `js/fases.js`, o valor `d` vai de 0 (primeira fase) a 1 (fim da ilha 6); nas ilhas 7 a 9 vai de 0,5 a 0,9. Se uma fase nova sair injusta, troque o sorteio dela no `sem` da ilha em `js/dados.js`. Ele controla tamanho dos buracos, quantidade de inimigos, plataformas que se mexem e que caem.
 - **Pulo e velocidade da capivara:** `js/jogo.js`, função `updPlay` (`sp=7` é a velocidade, `P.vel.y=12` é a força do pulo).
 - **Vida dos chefes:** `js/chefes.js`, função `bossInit` (`hp`).
 - **Vidas no começo da fase (5) e vida extra a cada 50 mangas:** `js/jogador.js`.

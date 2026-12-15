@@ -24,7 +24,7 @@ function startNode(n){
  P.pos.set(respawn.x,respawn.y,respawn.z);P.vel.set(0,0,0);P.face=D.type==='side'?-PI/2:0;P.inv=0;P.spinT=0;P.on=true;P.gp=null;P.boost=false;
  const c=camTarget();cam.position.copy(c.p);camLook.copy(c.l);shadow.visible=true;hud();
  if(D.type==='boss')banner(D.I.boss,D.I.tip,3.8);else banner((D.isl+1)+'-'+(D.k+1)+' · '+D.I.names[D.k],TYPE_TIP[D.type],2.6);
- musicPlay(D.type==='boss'?'chefe':D.isl<3?'dia':'noite',[0,2,-2,0,2,-2][D.isl]);clearQ();
+ musicPlay(D.type==='boss'?'chefe':D.I.mus||(D.isl<3?'dia':'noite'),[0,2,-2,0,2,-2,3,-3,1][D.isl]);clearQ();
  const intro=D.k===0?'i'+D.isl:D.k===5?'b'+D.isl:null;
  if(intro&&!save.seen[intro]){save.seen[intro]=1;store();mode='msg';showMsg(D.k===5?D.I.boss:D.I.name,D.k===5?D.I.bossStory:D.I.story,'Vamos!',resume)}
 }
@@ -47,8 +47,9 @@ function win(){
  const cores=[0xff6fae,0xffc928,0x7fd3ff,0x7fe0a8];for(let k=0;k<4;k++)burst(P.pos.x,P.pos.y+1.2,P.pos.z,cores[k],9,.2);jingle();
  if(first&&n<NODES-1)cur=n+1;
  let t,p;
- if(boss&&D.isl===5){t='Você salvou as ilhas!';p='A Cuca foi derrotada e o folclore está em paz. Você zerou Capi na Ilha!'}
- else if(boss){t='Você venceu '+(D.isl===2||D.isl===4||D.isl===5?'a ':'o ')+I.boss+'!';p=first?ISL[D.isl+1].name+' foi liberada no mapa.'+(D.isl===2?' Parabéns, você já passou da metade das ilhas!':''):'Chefe derrotado de novo.'}
+ if(boss&&D.isl===ISL.length-1){t='Você salvou as ilhas!';p='O Mapinguari fez as pazes com você e o folclore está em paz. Você zerou Capi na Ilha!'}
+ else if(boss&&D.isl===5){t='Você venceu a Cuca!';p=first?'Mas olha só: três ilhas novas apareceram no mapa! A aventura continua na '+ISL[6].name+'.':'Chefe derrotado de novo.'}
+ else if(boss){t='Você venceu '+(D.isl===2||D.isl===4||D.isl===5?'a ':'o ')+I.boss+'!';p=first?ISL[D.isl+1].name+' foi liberada no mapa.'+(D.isl===3?' Parabéns, você já passou da metade das ilhas!':''):'Chefe derrotado de novo.'}
  else{t='Fase completa!';p='Caixas '+cratesBroken+'/'+D.totalCrates+' · Mangas '+fruitsGot+'.'+(first?(D.k===4?' O chefe da ilha foi liberado!':' A próxima fase foi liberada.'):'')}
  const st='★'.repeat(stars)+'☆'.repeat(3-stars);
  const dica=stars<3?(boss?'Perca menos vidas para ganhar 3 estrelas.':'Pegue as mangas e quebre todas as caixas para ganhar 3 estrelas.'):'Perfeito, '+nome()+'!';

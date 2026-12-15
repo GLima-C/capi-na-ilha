@@ -6,7 +6,7 @@ Precisa de: pip install playwright && playwright install chromium
 import asyncio,subprocess,time,sys,json,os
 from playwright.async_api import async_playwright
 seeds=[int(x) for x in (sys.argv[1] if len(sys.argv)>1 else '11,23,37').split(',')]
-nodes=list(range(36)) if len(sys.argv)<3 else [int(x) for x in sys.argv[2].split(',')]
+nodes=list(range(54)) if len(sys.argv)<3 else [int(x) for x in sys.argv[2].split(',')]
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 srv=subprocess.Popen(['python3','-m','http.server','8777','--directory',RAIZ],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 async def main():
