@@ -1,0 +1,11 @@
+{
+  "appId": "br.capinailha.jogo",
+  "appName": "Capi na Ilha",
+  "webDir": "www",
+  "backgroundColor": "#7fd3ff",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
