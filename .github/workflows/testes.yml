@@ -1,0 +1,41 @@
+# Roda o testador criança e confere o modo offline a cada pull request e a cada mudança na main.
+# Se alguma etapa ficar impossível, o jogo der erro ou faltar arquivo no sw.js, o PR fica vermelho.
+# O resumo aparece na aba "Summary" da execução, em Actions.
+name: Testes do jogo
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Só leitura: este workflow não precisa mexer no repositório nem usar segredos.
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Ações fixadas por hash (mais seguro que só a versão). O Dependabot atualiza os hashes.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Confere o modo offline e os endereços externos
+        run: python3 testes/conferir_offline.py
+      - name: Instala o navegador do testador
+        run: |
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Testador criança joga todas as etapas
+        run: python3 testes/rodar.py | tee resultado.txt
+      - name: Avalia o resultado
+        run: python3 testes/avaliar.py resultado.txt

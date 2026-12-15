@@ -60,6 +60,8 @@ python3 testes/rodar.py
 
 Meta: em cada etapa o robô vence a maioria das tentativas. Nas ilhas 1 e 2 deve perder pouca ou nenhuma vida; nas últimas, até 2 ou 3 vidas por tentativa está bom.
 
+O GitHub roda esse testador sozinho em todo pull request (aba Actions, "Testes do jogo"). O PR fica vermelho se alguma etapa ficar impossível, se o jogo der erro, se faltar arquivo na lista do `sw.js` ou se aparecer endereço externo no jogo. Para conferir só o modo offline: `python3 testes/conferir_offline.py`.
+
 ## Gerar o arquivo único
 
 Para mandar o jogo como um arquivo só (abre no Chrome do Android ou no computador, sem internet):

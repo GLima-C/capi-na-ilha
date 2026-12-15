@@ -1,0 +1,12 @@
+# Avisa e abre PR quando sai atualização (principalmente de segurança) das ações do GitHub.
+# Quando o app Android (pasta android-app) entrar na main, acrescente:
+#   - package-ecosystem: npm
+#     directory: /android-app
+#     schedule:
+#       interval: weekly
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
