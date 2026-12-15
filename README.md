@@ -77,3 +77,7 @@ python3 -m http.server 8000
 ```
 
 Abra http://localhost:8000. Setas movem, Espaço pula, J gira, P pausa.
+
+## App Android (Google Play)
+
+A pasta `android-app/` empacota o jogo como app Android. Veja `android-app/README.md` para gerar o app pelo GitHub (aba Actions) e assinar para a Play Store. A política de privacidade fica em `privacidade.html`.
