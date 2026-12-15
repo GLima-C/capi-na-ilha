@@ -33,7 +33,7 @@ Guarde o `capi.jks` e as senhas num lugar seguro e **nunca coloque no repositór
 | `CAPI_CHAVE` | `capi` |
 | `CAPI_CHAVE_SENHA` | a senha da chave |
 
-Com os secrets criados, o `app-release.aab` já sai assinado.
+Com os secrets criados, o `app-release.aab` já sai assinado quando o app é gerado pela branch `main` ou pelo botão Run workflow. Em pull requests ele sai sem assinatura, de propósito, para a chave nunca ser usada fora da `main`.
 
 ## Nova versão na loja
 
