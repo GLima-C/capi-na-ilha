@@ -1,9 +1,10 @@
-/* Chefes: comportamento de cada um (Saci, Curupira, Iara, Boitatá, Mula, Cuca) e perigos que eles criam. */
+/* Chefes: comportamento de cada um (Saci, Curupira, Iara, Boitatá, Mula, Cuca, Boto, Boi-Bumbá, Mapinguari) e perigos que eles criam. */
 /* ================= chefes ================= */
 function hz(o){HZ.push(o);return o}
 function addBall(x,y,z,vx,vy,vz,r,col,o){const m=(o&&o.m)||mk(SPH,ME(col),x,y,z,r*2,r*2,r*2,lvG);return hz(Object.assign({t:'ball',x,y,z,vx,vy,vz,r,m,life:6},o||{},{m}))}
 function addRing(x,z,spd,col,max){const m=new THREE.Mesh(TOR2,ME(col));m.rotation.x=PI/2;m.position.set(x,.3,z);m.scale.set(.5,.5,3);lvG.add(m);return hz({t:'ring',x,z,rad:.5,spd,max:max||10,m,life:9})}
 function addPud(x,z,r,life,col){const m=mk(CYL,ME(col),x,.06,z,r*2,.06,r*2,lvG);return hz({t:'pud',x,z,r,life,m})}
+function addMark(x,z,r,col){const m=mk(CYL,ME(col),x,.05,z,r*2,.05,r*2,lvG);return hz({t:'mark',x,z,r,m,life:9})}// só aviso: não machuca
 function addBat(x,y,z){const m=eMesh('bat');m.position.set(x,y,z);lvG.add(m);return hz({t:'bat',x,y,z,r:.5,m,life:14})}
 function updHz(dt){
  const py=P.pos.y+.5,spin=P.spinT>0;let hit=false;
@@ -30,7 +31,8 @@ function updHz(dt){
 }
 function bossInit(i){
  const g=bossMesh(i,1);lvG.add(g);
- B={i,hp:i===5?4:3,max:i===5?4:3,x:0,y:0,z:-4,st:'intro',t:1.8,vuln:false,ph:0,r:1,h:2.6,m:g,face:0,n:0,a:0,u:0,dir:new THREE.Vector3()};
+ const hp=i===5||i===8?4:3;
+ B={i,hp,max:hp,x:0,y:0,z:-4,st:'intro',t:1.8,vuln:false,ph:0,r:1,h:2.6,m:g,face:0,n:0,a:0,u:0,dir:new THREE.Vector3()};
  const st=new THREE.Group();lvG.add(st);for(let k=0;k<3;k++)mk(SPH,ME(0xffe24a),Math.cos(k/3*TAU)*.6,0,Math.sin(k/3*TAU)*.6,.25,.25,.25,st);st.visible=false;B.stars=st;
  if(i===0)B.r=.9;
  if(i===1){B.r=.85;B.trees=D.trees;for(const a of D.trees)deco('tree',Math.cos(a)*8.7,0,Math.sin(a)*8.7,1.15,lvG)}
@@ -39,6 +41,9 @@ function bossInit(i){
   for(let k=0;k<90;k++)B.trail.push(new THREE.Vector3(0,1,-4+k*.0))}
  if(i===4){B.r=.95;B.h=2.4;for(let k=0;k<28;k++){const a=k/28*TAU;mk(BOX,0x6b4526,Math.cos(a)*9.6,.6,Math.sin(a)*9.6,.2,1.2,.2,lvG)}}
  if(i===5){B.r=.95;B.h=3;mk(CYL,0x1a1a1a,0,.55,0,2.9,1.1,2.9,lvG);B.brew=mk(CYL,ME(0x7fdf4a),0,1.12,0,2.5,.05,2.5,lvG);B.pts=[0,1,2,3].map(k=>[Math.cos(k*PI/2+PI/4)*6.3,Math.sin(k*PI/2+PI/4)*6.3]);B.pi=0;B.y=1.5;B.x=B.pts[0][0];B.z=B.pts[0][1]}
+ if(i===6){B.r=.95;B.h=1.6;B.a=-PI/2;B.x=0;B.z=-12.5;B.y=-1;mk(CYL,ME(0x9fe8ff),0,.02,0,3,.05,3,lvG)}
+ if(i===7){B.r=1.05;B.h=2.4;for(let k=0;k<16;k++){const a=k/16*TAU;mk(CONE,[0xe8432e,0xffc928,0x3fae4a,0x2a7ff0][k%4],Math.cos(a)*10.2,2.6,Math.sin(a)*10.2,.5,.6,.06,lvG).rotation.z=PI}}
+ if(i===8){B.r=1.1;B.h=3.6}
  $('bName').textContent=ISL[i].boss;bossBar();
 }
 function bossBar(){$('bHp').innerHTML=Array.from({length:B.max},(_,k)=>'<i class="'+(k<B.hp?'':'off')+'"></i>').join('')}
@@ -52,7 +57,9 @@ function bossHit(nx,nz){
  else if(i===1){b.st='aim';b.t=1.2}
  else if(i===2){b.st='dive2';b.t=.6}
  else if(i===3){b.st='roam';b.t=5-b.ph*.6;b.hy=1}
- else if(i===4){const l=Math.hypot(P.pos.x,P.pos.z)||1;b.bx=-P.pos.x/l*7;b.bz=-P.pos.z/l*7;b.st='back';b.n=0}
+ else if(i===4||i===7){const l=Math.hypot(P.pos.x,P.pos.z)||1;b.bx=-P.pos.x/l*7;b.bz=-P.pos.z/l*7;b.st='back';b.n=0;b.m.rotation.z=0}
+ else if(i===6){b.st='out';b.lp=null;b.n=0}
+ else if(i===8){b.st='walk';b.t=1.6;b.m.rotation.x=0}
  else{b.st='tp';b.t=.5}
 }
 function bossTouch(){
@@ -63,7 +70,7 @@ function bossTouch(){
  const stomp=P.vel.y<0&&P.pos.y>b.y+b.h*.45;
  if(b.vuln&&stomp){bossHit(dx/(d||1),dz/(d||1));return false}
  // Chefe parado (preparando ou cansado) só empurra; machuca quando está atacando.
- const calmo=['intro','paw','land','aim','tp','sing','back'].includes(b.st)&&b.i!==2;
+ const calmo=['intro','paw','land','aim','tp','sing','back','mark','raise','slam','rocks','walk'].includes(b.st)&&b.i!==2;
  if(!b.vuln&&!calmo&&P.inv<=0)return true;
  P.pos.x=b.x+dx/(d||1)*(b.r+.45);P.pos.z=b.z+dz/(d||1)*(b.r+.45);return false;
 }
@@ -127,6 +134,48 @@ function updBoss(dt){
   else if(b.st==='back'){const dx=b.bx-b.x,dz=b.bz-b.z,l=Math.hypot(dx,dz),s=8*dt;b.face=Math.atan2(-dx,-dz);b.y=Math.abs(Math.sin(time*14))*.2;if(l>s){b.x+=dx/l*s;b.z+=dz/l*s}else{b.st='paw';b.t=1.3}}
   else if(b.st==='land'){b.y=0;if(b.t<=0){b.st='tired';b.t=3.9-b.ph*.3;b.vuln=true}}
   else if(b.st==='tired'){b.y=0;if(b.t<=0){b.vuln=false;b.st='paw';b.t=1}}
+ }else if(b.i===6){// Boto-cor-de-rosa: nada no rio, pula na arena (marca rosa avisa onde cai) e fica se debatendo
+  const voo=(tx,tz,ty,dur,h)=>{if(!b.lp)b.lp={fx:b.x,fy:b.y,fz:b.z,tx,tz,ty,dur,h,u:0};const L=b.lp;L.u+=dt/L.dur;const u=Math.min(1,L.u);
+   b.x=L.fx+(L.tx-L.fx)*u;b.z=L.fz+(L.tz-L.fz)*u;b.y=L.fy+(L.ty-L.fy)*u+Math.sin(PI*u)*L.h;b.face=Math.atan2(-(L.tx-L.fx),-(L.tz-L.fz));b.m.rotation.x=(u-.5)*1.2;return u>=1};
+  if(b.st==='intro'){if(b.t<=0){b.st='swim';b.t=1.2}}
+  else if(b.st==='swim'){b.a+=dt*.8;b.x=Math.cos(b.a)*12.5;b.z=Math.sin(b.a)*12.5;b.y=-1+Math.sin(time*4)*.3;b.face=Math.atan2(Math.sin(b.a),-Math.cos(b.a));b.m.rotation.x=0;
+   if(b.t<=0){b.st='mark';b.t=.9-b.ph*.1;b.n=0}}
+  else if(b.st==='mark'){if(!b.mk||!HZ.includes(b.mk)){let tx=px,tz=pz;const rr=Math.hypot(tx,tz);if(rr>7.5){tx*=7.5/rr;tz*=7.5/rr}b.mk=addMark(tx,tz,1.5,0xff6fae);sfx('sel')}
+   faceP(6);if(b.y>=0)b.y=Math.abs(Math.sin(time*12))*.15;if(b.t<=0){b.st='jump';b.lp=null}}
+  else if(b.st==='jump'){const k=b.mk;if(voo(k.x,k.z,0,1.05-b.ph*.1,b.y<0?5:3.5)){b.lp=null;b.y=0;b.m.rotation.x=0;k.dead=true;lvG.remove(k.m);b.mk=null;
+    addPud(b.x,b.z,1.6,.35,0xbfefff);burst(b.x,.3,b.z,0x9fe8ff,12);sfx('boss');if(b.ph>=1)addRing(b.x,b.z,3.6,0x9fe8ff,8);
+    b.n++;b.st='land';b.t=.6}}
+  else if(b.st==='land'){if(b.t<=0){if(b.n<1+Math.min(b.ph,2)){b.st='mark';b.t=.9-b.ph*.1}else{b.st='flop';b.t=4.2-b.ph*.3;b.vuln=true}}}
+  else if(b.st==='flop'){b.m.rotation.z=Math.sin(time*9)*.35;if(b.t<=0){b.vuln=false;b.m.rotation.z=0;b.st='out';b.lp=null}}
+  else if(b.st==='out'){b.m.rotation.z=0;if(!b.lp){b.a=Math.atan2(b.z,b.x)+(rnd()-.5);b.oa=b.a}
+   if(voo(Math.cos(b.oa)*12.5,Math.sin(b.oa)*12.5,-1,.9,3)){b.lp=null;burst(b.x,0,b.z,0x9fe8ff,8);b.st='swim';b.t=2-b.ph*.3}}
+ }else if(b.i===7){// Boi-Bumbá: corre, dança girando e solta fitas, depois fica tonto
+  const fs=b.m.userData.fitas;for(let k=0;k<fs.length;k++)fs[k].rotation.x=Math.sin(time*8+k)*.4;
+  if(b.st==='intro'){faceP();if(b.t<=0){b.st='paw';b.t=1.3;b.n=0}}
+  else if(b.st==='paw'){faceP(10);b.m.rotation.x=-Math.abs(Math.sin(time*8))*.12;if(b.t<=0){b.m.rotation.x=0;b.dir.set(px-b.x,0,pz-b.z).normalize();b.st='charge';sfx('boss')}}
+  else if(b.st==='charge'){const sp=5.5+b.ph*.8;b.x+=b.dir.x*sp*dt;b.z+=b.dir.z*sp*dt;b.face=Math.atan2(-b.dir.x,-b.dir.z);b.y=Math.abs(Math.sin(time*14))*.25;
+   if(Math.hypot(b.x,b.z)>7.6){const rr=Math.hypot(b.x,b.z);b.x*=7.6/rr;b.z*=7.6/rr;b.n++;if(b.n<1+(b.ph>=2?1:0)){b.st='paw';b.t=.9}else{b.st='dance';b.t=2.6+b.ph*.4;b.n=0;b.a=.4}}}
+  else if(b.st==='dance'){spinVis=true;b.y=Math.abs(Math.sin(time*10))*.2;b.a-=dt;
+   if(b.a<=0){b.a=1.05-b.ph*.12;const cnt=6+b.ph,off=rnd()*TAU,cs=[0xff6fae,0xffc928,0x7fd3ff,0x7fe0a8];
+    for(let k=0;k<cnt;k++){const a=off+k/cnt*TAU;addBall(b.x+Math.cos(a)*.8,.7,b.z+Math.sin(a)*.8,Math.cos(a)*3.2,0,Math.sin(a)*3.2,.28,cs[k%4],{life:4.5})}sfx('ring')}
+   if(b.t<=0){b.st='dizzy';b.t=4.2-b.ph*.3;b.vuln=true;b.y=0;for(const h of HZ)if(h.t==='ball'){h.dead=true;lvG.remove(h.m)}}}// tonto: as fitas somem
+  else if(b.st==='dizzy'){b.y=0;b.face+=dt*1.5;b.m.rotation.z=Math.sin(time*6)*.15;if(b.t<=0){b.vuln=false;b.m.rotation.z=0;b.st='paw';b.t=1}}
+  else if(b.st==='back'){const dx=b.bx-b.x,dz=b.bz-b.z,l=Math.hypot(dx,dz),s=8*dt;b.face=Math.atan2(-dx,-dz);b.y=Math.abs(Math.sin(time*14))*.2;if(l>s){b.x+=dx/l*s;b.z+=dz/l*s}else{b.st='paw';b.t=1.3}}
+ }else if(b.i===8){// Mapinguari: anda até o meio, bate no chão (onda), joga pedras e senta cansado
+  const A=b.m.userData.arms,arm=v=>{A[0].rotation.x=A[1].rotation.x=v};
+  if(b.st==='intro'){faceP();if(b.t<=0){b.st='walk';b.t=2.4}}
+  else if(b.st==='walk'){faceP(4);const dx=-b.x,dz=-b.z,l=Math.hypot(dx,dz);if(l>.3){const s=(1.5+b.ph*.3)*dt;b.x+=dx/l*s;b.z+=dz/l*s}
+   b.y=Math.abs(Math.sin(time*5))*.12;A[0].rotation.x=Math.sin(time*5)*.4;A[1].rotation.x=-A[0].rotation.x;if(b.t<=0){b.st='raise';b.t=1.1;b.y=0}}
+  else if(b.st==='raise'){faceP(3);arm(2.6*Math.min(1,1-b.t/1.1));if(b.t<=0){b.st='slam';b.t=.2}}
+  else if(b.st==='slam'){arm(2.6*Math.max(0,b.t/.2));if(b.t<=0){arm(0);addRing(b.x,b.z,3+b.ph*.3,0xc98a5a,10.5);burst(b.x,.3,b.z,0x7a5a3a,12);sfx('boss');
+    if(b.ph>=1)setTimeout(()=>{if(B&&B.i===8&&B.st!=='dead'&&mode==='play')addRing(B.x,B.z,3.6,0xc98a5a,10.5)},600);b.st='rocks';b.n=0;b.a=2.2}}
+  else if(b.st==='rocks'){faceP();b.a-=dt;const nn=1+Math.min(b.ph,2);
+   if(b.a<=0&&b.n<nn){b.a=1.15-b.ph*.1;b.n++;const T=1.2,y0=b.y+3.4,g=18,rk=mk(SPH,0x8a8a80,b.x,y0,b.z,.6,.55,.6,lvG);arm(2);setTimeout(()=>{if(B&&B.i===8&&B.st==='rocks')arm(0)},250);
+    // a pedra cai perto da criança (depois do 1º golpe, a última vai bem nela) e uma sombra mostra onde
+    const oa=rnd()*TAU,od=b.ph>=1&&b.n===nn?0:(b.ph>=2?.9:1.4)+rnd(),tx=px+Math.cos(oa)*od,tz=pz+Math.sin(oa)*od,mk2=addMark(tx,tz,.7,0x3a2a1e);
+    addBall(b.x,y0,b.z,(tx-b.x)/T,(.15-y0+.5*g*T*T)/T,(tz-b.z)/T,.32,0,{m:rk,g,land:h=>{burst(h.x,.3,h.z,0x8a8a80,6);mk2.dead=true;lvG.remove(mk2.m)}});sfx('jump')}
+   if(b.n>=nn&&b.a<=0){b.st='sit';b.t=4.4-b.ph*.3;b.vuln=true;arm(-.3)}}
+  else if(b.st==='sit'){b.y=0;b.m.rotation.x=.2;if(b.t<=0){b.vuln=false;b.m.rotation.x=0;arm(0);b.st='walk';b.t=2.4-b.ph*.2}}
  }else{// Cuca
   b.brew.position.y=1.12+Math.sin(time*3)*.03;
   if(b.st==='intro'){faceP();b.y=1.5+Math.sin(time*2)*.2;if(b.t<=0){b.st='throw';b.n=0;b.a=.8}}

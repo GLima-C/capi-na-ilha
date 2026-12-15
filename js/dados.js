@@ -24,14 +24,23 @@ const ISL=[
   tip:'Pule a onda de fogo e acerte a Mula quando ela cansar'},
  {name:'Ilha da Cuca',boss:'Cuca',sky:0x3a1f4a,top:0x7a7a8a,ground:0x4a4a55,sand:0x6a6a75,sea:0x6a2a8a,lava:2,deco:'tower',en:{walk:'slime',fly:'bat'},hemi:.65,
   types:['side','front','climb','side','climb'],names:['Portão da Cuca','Corredor das Poções','Muralha','Calabouço','Torre Mais Alta'],
-  tip:'Desvie das poções e acerte a Cuca quando ela for mexer o caldeirão'}
+  tip:'Desvie das poções e acerte a Cuca quando ela for mexer o caldeirão'},
+ {name:'Ilha do Rio',boss:'Boto-cor-de-rosa',sky:0xa8e4e0,top:0x5fb84a,ground:0x7a5a3a,sand:0xe8c890,sea:0x3a8f8a,deco:'acai',en:{walk:'tucano',hop:'piranha'},hemi:.85,mus:'dia',sem:[0,0,0,3,2],
+  types:['side','front','climb','front','side'],names:['Beira do Rio','Canoa Ligeira','Açaizeiro Gigante','Encontro das Águas','Igarapé'],
+  tip:'Saia da marca rosa onde o Boto vai cair e acerte quando ele ficar se debatendo no chão'},
+ {name:'Ilha do Arraiá',boss:'Boi-Bumbá',sky:0xffc49a,top:0x9cc84a,ground:0x8a5a3a,sand:0xf0c878,sea:0x2a7ab0,deco:'bandeira',en:{walk:'galinha',hop:'pipoca'},hemi:.82,mus:'dia',
+  types:['front','side','climb','front','climb'],names:['Bandeirinhas','Quadrilha','Mastro de São João','Caminho da Roça','Pau de Sebo'],
+  tip:'Fuja das fitas coloridas e acerte o Boi quando ele ficar tonto de tanto dançar'},
+ {name:'Ilha da Floresta Antiga',boss:'Mapinguari',sky:0x1f3f44,top:0x3f6a3a,ground:0x3a2a1e,sand:0x5a4a3a,sea:0x1a3a4a,deco:'castanheira',en:{walk:'quati',fly:'arara'},hemi:.66,mus:'noite',sem:[0,1,0,0,0],
+  types:['side','climb','front','side','climb'],names:['Trilha Escura','Cipó Gigante','Pegadas Enormes','Ninho da Arara','Toca do Gigante'],
+  tip:'Pule as ondas do chão, desvie das pedras e acerte o Mapinguari quando ele sentar cansado'}
 ];
 const TYPE_LABEL={front:'corrida para frente',side:'fase lateral',climb:'subida na torre'};
 const TYPE_TIP={front:'Siga em frente até o anel dourado',side:'Vá para a direita até o anel dourado',climb:'Suba até o topo! Caixas amarelas dão superpulo'};
-const NODES=36;
+const NODES=ISL.length*6;
 
 let save={u:1,c:{},s:{},seen:{}};
-try{const s=JSON.parse(localStorage.getItem('capi2_save')||'null');if(s&&s.u)save={u:clamp(s.u,1,NODES),c:s.c||{},ch:s.ch||0,s:s.s||{},seen:s.seen||{}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('capi2_save')||'null');if(s&&s.u)save={u:clamp(s.u+(s.s&&s.s[35]&&s.u<37?1:0),1,NODES),c:s.c||{},ch:s.ch||0,s:s.s||{},seen:s.seen||{}}}catch(e){}
 function store(){try{localStorage.setItem('capi2_save',JSON.stringify(save))}catch(e){}}
 
 /* Histórias curtas do folclore: aparecem uma vez, na primeira fase de cada ilha e antes de cada chefe. */
@@ -41,7 +50,10 @@ const HIST=[
  ['Na Lagoa vive a Iara, a mãe-d\'água, que canta lindas canções. Mas o canto dela está fazendo ondas por toda parte!','Pule as ondas do canto ou suba nas pedras. Quando a Iara descansar na pedra, acerte!'],
  ['O Boitatá é uma cobra de fogo com olhos enormes que protege os campos. Ele acordou o vulcão da Ilha do Fogo!','Fuja do corpo de fogo. Quando a cabeça ficar presa no chão, gire nela!'],
  ['Nas noites da Serra galopa a Mula sem Cabeça, com fogo no lugar da cabeça! Cuidado com as chamas no chão.','Saia do caminho quando ela correr e pule a onda de fogo. Quando ela cansar, acerte!'],
- ['A Cuca mora num castelo e prepara poções no caldeirão. Ela quer as mangas de todas as ilhas! Esta é a última aventura!','Desvie das poções. Quando a Cuca for mexer o caldeirão, é a sua chance!']
+ ['A Cuca mora num castelo e prepara poções no caldeirão. Ela quer as mangas de todas as ilhas!','Desvie das poções. Quando a Cuca for mexer o caldeirão, é a sua chance!'],
+ ['Três ilhas novas apareceram no mar! Na Ilha do Rio mora o Boto-cor-de-rosa, um golfinho brincalhão que adora festa e usa chapéu branco.','O Boto pula para fora do rio! Saia da marca rosa no chão. Quando ele cair e ficar se debatendo, acerte!'],
+ ['No Arraiá tem festa junina! O Boi-Bumbá, o boi dançante de saia colorida, está girando tanto que espalhou as mangas por todo lado!','Fuja das fitas coloridas. Quando o Boi ficar tonto de tanto dançar, é a sua vez!'],
+ ['Na Floresta Antiga vive o Mapinguari, um gigante peludo de um olho só, que protege as árvores. Esta é a última aventura!','O Mapinguari bate no chão e faz ondas: pule elas! Quando ele sentar cansado, acerte!']
 ];
 ISL.forEach((I,i)=>{I.story=HIST[i][0];I.bossStory=HIST[i][1]});
 /* Frases de incentivo no meio e perto do fim das fases. {n} vira o nome do personagem. */

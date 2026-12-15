@@ -89,9 +89,9 @@ function genBoss(D,i,I){
 function buildWorld(n){
  while(lvG.children.length)lvG.remove(lvG.children[0]);
  HZ=[];B=null;
- const isl=n/6|0,k=n%6,I=ISL[isl],boss=k===5,type=boss?'boss':I.types[k],L=isl*5+k,d=boss?0:L/29;
+ const isl=n/6|0,k=n%6,I=ISL[isl],boss=k===5,type=boss?'boss':I.types[k],L=isl*5+k,d=boss?0:isl<6?L/29:.5+(L-30)/14*.4;// ilhas novas: de 0,5 a 0,9
  D={n,isl,k,I,type,plats:[],crates:[],fruits:[],ens:[],spikes:[],cps:[],deco:[],goal:null};
- const r=rng(5000+isl*131+k*17);
+ const r=rng(5000+isl*131+k*17+((I.sem&&I.sem[k])||0)*7919);// sem: troca o sorteio de uma fase (ilhas novas)
  if(boss)genBoss(D,isl,I);else if(type==='front')genFront(D,r,d,I);else if(type==='side')genSide(D,r,d,I);else genClimb(D,r,d,I);
  for(const p of D.plats){
   const g=new THREE.Group();g.position.set(p.x,p.y,p.z);lvG.add(g);p.mesh=g;p.bx=p.x;p.by=p.y;p.bz=p.z;p.dx=p.dy=p.dz=0;p.ct=0;p.gone=false;p.fall=0;
