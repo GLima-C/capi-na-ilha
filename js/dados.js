@@ -33,14 +33,33 @@ const ISL=[
   tip:'Fuja das fitas coloridas e acerte o Boi quando ele ficar tonto de tanto dançar'},
  {name:'Ilha da Floresta Antiga',boss:'Mapinguari',sky:0x1f3f44,top:0x3f6a3a,ground:0x3a2a1e,sand:0x5a4a3a,sea:0x1a3a4a,deco:'castanheira',en:{walk:'quati',fly:'arara'},hemi:.66,mus:'noite',sem:[0,1,0,0,0],
   types:['side','climb','front','side','climb'],names:['Trilha Escura','Cipó Gigante','Pegadas Enormes','Ninho da Arara','Toca do Gigante'],
-  tip:'Pule as ondas do chão, desvie das pedras e acerte o Mapinguari quando ele sentar cansado'}
+  tip:'Pule as ondas do chão, desvie das pedras e acerte o Mapinguari quando ele sentar cansado'},
+ /* Ilhas 10 a 12: 10 fases cada, dificuldade média, com desafios inspirados nas fases avançadas do Crash:
+    fuga da pedra rolante (chase), caixas TNT, plataformas que piscam e fases escuras (escuro = fases com lanterna).
+    dif = dificuldade da primeira e da última fase da ilha. */
+ {name:'Ilha do Sertão',boss:'Caipora',art:'a',sky:0xffd89a,top:0xc8b04a,ground:0xa0563a,sand:0xe8c08a,sea:0x2a8fbf,deco:'cacto',en:{walk:'tatu',fly:'carcara'},hemi:.9,mus:'dia',v2:1,dif:[.52,.66],escuro:[],pedra:[0xa0703a,0x7a4a2a],
+  types:['front','side','chase','climb','side','front','side','chase','climb','front'],
+  names:['Mandacaru','Estrada de Terra','Pedra Rolante',"Caixa-d'Água",'Lajedo','Cancela da Fazenda','Xique-xique','Ladeira Abaixo','Serra do Sol','Fim do Sertão'],
+  tip:'Pule os porquinhos, saia da frente quando a Caipora correr e acerte quando o porco cansar'},
+ {name:'Ilha das Grutas',boss:'Mãe-do-Ouro',art:'a',sky:0x231a3a,top:0x7a6a9a,ground:0x3a2f4a,sand:0x5a4a6a,sea:0x2a2060,lava:2,deco:'cristal',en:{walk:'slime',fly:'bat'},hemi:.6,mus:'noite',v2:1,dif:[.6,.72],escuro:[1,5,7],pedra:[0x9fd8ff,0x6a8acf],
+  types:['side','front','climb','chase','side','front','side','climb','chase','front'],
+  names:['Boca da Gruta','Túnel de Cristal','Poço Fundo','Pedra de Cristal','Rio Subterrâneo','Lago Escuro','Ninho dos Morcegos','Estalactites','Rolando na Mina','Saída da Mina'],
+  tip:'Fuja da bola de fogo dourada e acerte a Mãe-do-Ouro quando ela parar para descansar'},
+ {name:'Vila da Lua Cheia',boss:'Lobisomem',art:'o',sky:0x1c2448,top:0x8a8478,ground:0x5a4a3a,sand:0x8a7a6a,sea:0x182448,deco:'casinha',en:{walk:'gato',fly:'bat'},hemi:.62,mus:'noite',v2:1,dif:[.66,.8],escuro:[2,6],chaser:'barril',
+  types:['front','side','climb','chase','front','side','climb','chase','side','front'],
+  names:['Ladeira de Pedra','Telhados','Torre da Igreja','Barril Rolante','Praça do Coreto','Varal da Vila','Sino da Meia-Noite','Barril na Ladeira','Lampiões','Rua da Lua Cheia'],
+  tip:'Fuja do Lobisomem, pule as ondas do uivo e acerte quando ele deitar cansado'}
 ];
-const TYPE_LABEL={front:'corrida para frente',side:'fase lateral',climb:'subida na torre'};
-const TYPE_TIP={front:'Siga em frente até o anel dourado',side:'Vá para a direita até o anel dourado',climb:'Suba até o topo! Caixas amarelas dão superpulo'};
-const NODES=ISL.length*6;
+const TYPE_LABEL={front:'corrida para frente',side:'fase lateral',climb:'subida na torre',chase:'fuga da pedra rolante'};
+const TYPE_TIP={front:'Siga em frente até o anel dourado',side:'Vá para a direita até o anel dourado',climb:'Suba até o topo! Caixas amarelas dão superpulo',chase:'Corra para a frente! Tem uma pedra rolando atrás de você'};
+/* Lista de todas as etapas na ordem do mapa: as fases de cada ilha e depois o chefe dela.
+   As ilhas antigas têm 5 fases e as novas têm 10, então a etapa n não é mais "ilha n/6". */
+const ETAPAS=[];
+ISL.forEach((I,i)=>{I.first=ETAPAS.length;I.types.forEach((t,k)=>ETAPAS.push({isl:i,k,boss:false}));ETAPAS.push({isl:i,k:I.types.length,boss:true})});
+const NODES=ETAPAS.length;
 
 let save={u:1,c:{},s:{},seen:{}};
-try{const s=JSON.parse(localStorage.getItem('capi2_save')||'null');if(s&&s.u)save={u:clamp(s.u+(s.s&&s.s[35]&&s.u<37?1:0),1,NODES),c:s.c||{},ch:s.ch||0,s:s.s||{},seen:s.seen||{}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('capi2_save')||'null');if(s&&s.u)save={u:clamp(s.u+(s.s&&s.s[35]&&s.u<37?1:0)+(s.s&&s.s[53]&&s.u<55?1:0),1,NODES),c:s.c||{},ch:s.ch||0,s:s.s||{},seen:s.seen||{}}}catch(e){}
 function store(){try{localStorage.setItem('capi2_save',JSON.stringify(save))}catch(e){}}
 
 /* Histórias curtas do folclore: aparecem uma vez, na primeira fase de cada ilha e antes de cada chefe. */
@@ -53,7 +72,10 @@ const HIST=[
  ['A Cuca mora num castelo e prepara poções no caldeirão. Ela quer as mangas de todas as ilhas!','Desvie das poções. Quando a Cuca for mexer o caldeirão, é a sua chance!'],
  ['Três ilhas novas apareceram no mar! Na Ilha do Rio mora o Boto-cor-de-rosa, um golfinho brincalhão que adora festa e usa chapéu branco.','O Boto pula para fora do rio! Saia da marca rosa no chão. Quando ele cair e ficar se debatendo, acerte!'],
  ['No Arraiá tem festa junina! O Boi-Bumbá, o boi dançante de saia colorida, está girando tanto que espalhou as mangas por todo lado!','Fuja das fitas coloridas. Quando o Boi ficar tonto de tanto dançar, é a sua vez!'],
- ['Na Floresta Antiga vive o Mapinguari, um gigante peludo de um olho só, que protege as árvores. Esta é a última aventura!','O Mapinguari bate no chão e faz ondas: pule elas! Quando ele sentar cansado, acerte!']
+ ['Na Floresta Antiga vive o Mapinguari, um gigante peludo de um olho só, que protege as árvores.','O Mapinguari bate no chão e faz ondas: pule elas! Quando ele sentar cansado, acerte!'],
+ ['O sol do Sertão está forte! Aqui mora a Caipora, protetora dos bichos do mato, que anda montada num porco-do-mato. Cuidado: nas fases de fuga, uma pedra rola atrás de você!','A Caipora vai dar voltas montada no porco e mandar porquinhos. Pule eles! Quando ela correr na sua direção, saia da frente. Quando o porco cansar, acerte!'],
+ ['Dentro das Grutas brilham cristais de todas as cores. A Mãe-do-Ouro protege o ouro da mina e vira uma bola de fogo dourada! Algumas fases são escuras: a capivara leva uma lanterna.','A Mãe-do-Ouro vira uma bola de fogo que quica pela gruta. Fuja dela! Quando ela parar para descansar, acerte!'],
+ ['Na Vila da Lua Cheia, quando a lua aparece, o Lobisomem sai uivando pelas ruas. Ele não é mau, só está com fome de manga! Esta é a última aventura!','O Lobisomem vai correr atrás de você e uivar. Pule as ondas do uivo! Quando ele deitar cansado, acerte!']
 ];
 ISL.forEach((I,i)=>{I.story=HIST[i][0];I.bossStory=HIST[i][1]});
 /* Frases de incentivo no meio e perto do fim das fases. {n} vira o nome do personagem. */

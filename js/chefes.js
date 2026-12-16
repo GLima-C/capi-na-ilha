@@ -12,7 +12,7 @@ function updHz(dt){
   if(h.dead)continue;
   if(h.t==='ball'){
    if(h.home){const dx=P.pos.x-h.x,dz=P.pos.z-h.z,l=Math.hypot(dx,dz)||1;h.vx+=(dx/l*h.home-h.vx)*Math.min(1,dt*1.4);h.vz+=(dz/l*h.home-h.vz)*Math.min(1,dt*1.4)}
-   if(h.g)h.vy-=h.g*dt;h.x+=h.vx*dt;h.y+=h.vy*dt;h.z+=h.vz*dt;h.m.position.set(h.x,h.y,h.z);if(h.spin)h.m.rotation.y+=dt*12;
+   if(h.g)h.vy-=h.g*dt;h.x+=h.vx*dt;h.y+=h.vy*dt;h.z+=h.vz*dt;h.m.position.set(h.x,h.y,h.z);if(h.face)h.m.rotation.y=Math.atan2(-h.vx,-h.vz);if(h.spin)h.m.rotation.y+=dt*12;
    if(h.g&&h.y<=.15){h.dead=true;if(h.land)h.land(h)}
    if(Math.hypot(h.x,h.z)>13)h.dead=true;
    if(Math.hypot(P.pos.x-h.x,py-h.y,P.pos.z-h.z)<h.r+.38)hit=true;
@@ -31,7 +31,7 @@ function updHz(dt){
 }
 function bossInit(i){
  const g=bossMesh(i,1);lvG.add(g);
- const hp=i===5||i===8?4:3;
+ const hp=i===5||i===8||i===11?4:3;
  B={i,hp,max:hp,x:0,y:0,z:-4,st:'intro',t:1.8,vuln:false,ph:0,r:1,h:2.6,m:g,face:0,n:0,a:0,u:0,dir:new THREE.Vector3()};
  const st=new THREE.Group();lvG.add(st);for(let k=0;k<3;k++)mk(SPH,ME(0xffe24a),Math.cos(k/3*TAU)*.6,0,Math.sin(k/3*TAU)*.6,.25,.25,.25,st);st.visible=false;B.stars=st;
  if(i===0)B.r=.9;
@@ -44,6 +44,9 @@ function bossInit(i){
  if(i===6){B.r=.95;B.h=1.6;B.a=-PI/2;B.x=0;B.z=-12.5;B.y=-1;mk(CYL,ME(0x9fe8ff),0,.02,0,3,.05,3,lvG)}
  if(i===7){B.r=1.05;B.h=2.4;for(let k=0;k<16;k++){const a=k/16*TAU;mk(CONE,[0xe8432e,0xffc928,0x3fae4a,0x2a7ff0][k%4],Math.cos(a)*10.2,2.6,Math.sin(a)*10.2,.5,.6,.06,lvG).rotation.z=PI}}
  if(i===8){B.r=1.1;B.h=3.6}
+ if(i===9){B.r=1.2;B.h=2.6;B.z=-6;B.u=1}
+ if(i===10){B.r=.95;B.h=2.6}
+ if(i===11){B.r=1;B.h=2.7;mk(SPH,ME(0xfff4c0),0,16,-40,9,9,9,lvG)}// a lua cheia
  $('bName').textContent=ISL[i].boss;bossBar();
 }
 function bossBar(){$('bHp').innerHTML=Array.from({length:B.max},(_,k)=>'<i class="'+(k<B.hp?'':'off')+'"></i>').join('')}
@@ -60,6 +63,9 @@ function bossHit(nx,nz){
  else if(i===4||i===7){const l=Math.hypot(P.pos.x,P.pos.z)||1;b.bx=-P.pos.x/l*7;b.bz=-P.pos.z/l*7;b.st='back';b.n=0;b.m.rotation.z=0}
  else if(i===6){b.st='out';b.lp=null;b.n=0}
  else if(i===8){b.st='walk';b.t=1.6;b.m.rotation.x=0}
+ else if(i===9){b.st='ride';b.t=3.6;b.u=1.6;b.a=Math.atan2(b.z,b.x);b.m.rotation.z=0}
+ else if(i===10){b.st='turn';b.t=1.3;b.m.rotation.z=0}
+ else if(i===11){const l=Math.hypot(P.pos.x,P.pos.z)||1;b.bx=-P.pos.x/l*7;b.bz=-P.pos.z/l*7;b.st='back';b.m.rotation.x=0}
  else{b.st='tp';b.t=.5}
 }
 function bossTouch(){
@@ -70,7 +76,7 @@ function bossTouch(){
  const stomp=P.vel.y<0&&P.pos.y>b.y+b.h*.45;
  if(b.vuln&&stomp){bossHit(dx/(d||1),dz/(d||1));return false}
  // Chefe parado (preparando ou cansado) só empurra; machuca quando está atacando.
- const calmo=['intro','paw','land','aim','tp','sing','back','mark','raise','slam','rocks','walk'].includes(b.st)&&b.i!==2;
+ const calmo=['intro','paw','land','aim','tp','sing','back','mark','raise','slam','rocks','walk','turn','howl'].includes(b.st)&&b.i!==2;
  if(!b.vuln&&!calmo&&P.inv<=0)return true;
  P.pos.x=b.x+dx/(d||1)*(b.r+.45);P.pos.z=b.z+dz/(d||1)*(b.r+.45);return false;
 }
@@ -176,6 +182,35 @@ function updBoss(dt){
     addBall(b.x,y0,b.z,(tx-b.x)/T,(.15-y0+.5*g*T*T)/T,(tz-b.z)/T,.32,0,{m:rk,g,land:h=>{burst(h.x,.3,h.z,0x8a8a80,6);mk2.dead=true;lvG.remove(mk2.m)}});sfx('jump')}
    if(b.n>=nn&&b.a<=0){b.st='sit';b.t=4.4-b.ph*.3;b.vuln=true;arm(-.3)}}
   else if(b.st==='sit'){b.y=0;b.m.rotation.x=.2;if(b.t<=0){b.vuln=false;b.m.rotation.x=0;arm(0);b.st='walk';b.t=2.4-b.ph*.2}}
+ }else if(b.i===9){// Caipora: dá voltas no porco soltando porquinhos (pule!), investe e o porco cansa
+  const L=b.m.userData.legs,run=b.st==='ride'||b.st==='charge';L.forEach((l,k)=>l.rotation.x=run?Math.sin(time*16+k*PI)*.6:0);
+  if(b.st==='intro'){faceP();if(b.t<=0){b.st='ride';b.t=3.6;b.a=Math.atan2(b.z,b.x)}}
+  else if(b.st==='ride'){b.a+=(.85+b.ph*.15)*dt;const tx=Math.cos(b.a)*6.5,tz=Math.sin(b.a)*6.5;b.face=Math.atan2(-(tx-b.x),-(tz-b.z));b.x+=(tx-b.x)*Math.min(1,dt*4);b.z+=(tz-b.z)*Math.min(1,dt*4);b.y=Math.abs(Math.sin(time*14))*.15;
+   b.u-=dt;if(b.u<=0){b.u=1.4-b.ph*.15;const dx=px-b.x,dz=pz-b.z,l=Math.hypot(dx,dz)||1,pg=porco();pg.position.set(b.x,0,b.z);lvG.add(pg);addBall(b.x,.45,b.z,dx/l*3.4,0,dz/l*3.4,.45,0,{m:pg,life:4.5,face:1});sfx('stomp')}
+   if(b.t<=0){b.st='aim';b.t=1.2;b.y=0}}
+  else if(b.st==='aim'){faceP(10);b.m.rotation.x=-Math.abs(Math.sin(time*8))*.12;if(b.t<=0){b.m.rotation.x=0;b.dir.set(px-b.x,0,pz-b.z).normalize();b.st='charge';sfx('boss')}}
+  else if(b.st==='charge'){const sp=6.2+b.ph*.7;b.x+=b.dir.x*sp*dt;b.z+=b.dir.z*sp*dt;b.face=Math.atan2(-b.dir.x,-b.dir.z);b.y=Math.abs(Math.sin(time*16))*.2;
+   const rr=Math.hypot(b.x,b.z);if(rr>7.6){b.x*=7.6/rr;b.z*=7.6/rr;b.y=0;b.st='tired';b.t=4-b.ph*.3;b.vuln=true;burst(b.x,.4,b.z,0xc8b04a,10);sfx('crate')}}
+  else if(b.st==='tired'){b.y=0;b.m.rotation.z=Math.sin(time*5)*.1;if(b.t<=0){b.vuln=false;b.m.rotation.z=0;b.st='ride';b.t=3.6;b.u=1;b.a=Math.atan2(b.z,b.x)}}
+ }else if(b.i===10){// Mãe-do-Ouro: vira bola de fogo dourada que quica pela gruta, depois volta a ser gente e descansa
+  const U=b.m.userData,bola=on=>{U.body.visible=!on;U.ball.visible=on};
+  if(b.st==='intro'){faceP();if(b.t<=0){b.st='turn';b.t=.7;burst(b.x,1,b.z,0xffd24a,12);sfx('spin')}}
+  else if(b.st==='turn'){faceP();if(b.t<=0){bola(true);const a=Math.atan2(pz-b.z,px-b.x)+(rnd()-.5)*.8;b.dir.set(Math.cos(a),0,Math.sin(a));b.st='ball';b.t=5+b.ph*.5}}
+  else if(b.st==='ball'){const sp=4.8+b.ph*1;b.x+=b.dir.x*sp*dt;b.z+=b.dir.z*sp*dt;b.y=Math.abs(Math.sin(time*6))*1.1;U.ball.rotation.y+=dt*10;
+   const rr=Math.hypot(b.x,b.z);if(rr>7.8){const nx=b.x/rr,nz=b.z/rr,dot=b.dir.x*nx+b.dir.z*nz;b.dir.x-=2*dot*nx;b.dir.z-=2*dot*nz;
+    const ta=Math.atan2(pz-b.z,px-b.x),ca=Math.atan2(b.dir.z,b.dir.x),na=ca+clamp(((ta-ca+PI)%TAU+TAU)%TAU-PI,-.5,.5)*.5;b.dir.set(Math.cos(na),0,Math.sin(na));
+    b.x=nx*7.7;b.z=nz*7.7;sfx('stomp');burst(b.x,.5,b.z,0xffd24a,5);if(b.ph>=1)addRing(b.x,b.z,3,0xffd24a,5)}
+   if(rnd()<dt*8)burst(b.x,b.y+.5,b.z,0xffe066,1,.15);
+   if(b.t<=0){bola(false);b.y=0;b.st='rest';b.t=4.2-b.ph*.3;b.vuln=true;burst(b.x,1,b.z,0xffd24a,14);sfx('crate')}}
+  else if(b.st==='rest'){b.y=0;faceP(2);b.m.rotation.z=Math.sin(time*4)*.08;if(b.t<=0){b.vuln=false;b.m.rotation.z=0;b.st='turn';b.t=.9;burst(b.x,1,b.z,0xffd24a,10)}}
+ }else if(b.i===11){// Lobisomem: corre atrás da criança (mais devagar que ela), uiva (ondas para pular) e deita cansado
+  const U=b.m.userData;
+  if(b.st==='intro'){faceP();U.head.rotation.x=-.5;if(b.t<=0){U.head.rotation.x=0;b.st='hunt';b.t=3.6}}
+  else if(b.st==='hunt'){const dx=px-b.x,dz=pz-b.z,l=Math.hypot(dx,dz)||1,sp=3.4+b.ph*.35;if(l>1){b.x+=dx/l*sp*dt;b.z+=dz/l*sp*dt}b.face=Math.atan2(-dx,-dz);b.y=Math.abs(Math.sin(time*12))*.2;
+   if(b.t<=0){const l=Math.hypot(px,pz)||1;b.bx=-px/l*4.5;b.bz=-pz/l*4.5;b.st='back';b.y=0}}// volta para longe antes de uivar: a onda não nasce em cima da criança
+  else if(b.st==='back'){const dx=b.bx-b.x,dz=b.bz-b.z,l=Math.hypot(dx,dz),s=8*dt;b.face=Math.atan2(-dx,-dz);b.y=Math.abs(Math.sin(time*14))*.2;if(l>s){b.x+=dx/l*s;b.z+=dz/l*s}else{b.y=0;b.st='howl';b.t=1.3;b.n=0}}
+  else if(b.st==='howl'){faceP(3);U.head.rotation.x=-.7;if(b.t<=0){const N=2+Math.min(b.ph,1);if(b.n>=N){U.head.rotation.x=0;b.st='lie';b.t=4.6-b.ph*.3;b.vuln=true}else{b.n++;addRing(b.x,b.z,3.9,0xbfc8ff,11);sfx('ring');b.t=b.n>=N?1.1:.75}}}// depois da última onda espera ela passar antes de deitar
+  else if(b.st==='lie'){b.y=0;b.m.rotation.x=.3;if(b.t<=0){b.vuln=false;b.m.rotation.x=0;b.st='hunt';b.t=3.6-b.ph*.2}}
  }else{// Cuca
   b.brew.position.y=1.12+Math.sin(time*3)*.03;
   if(b.st==='intro'){faceP();b.y=1.5+Math.sin(time*2)*.2;if(b.t<=0){b.st='throw';b.n=0;b.a=.8}}

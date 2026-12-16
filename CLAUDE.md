@@ -11,6 +11,6 @@ Jogo de plataforma 3D para celular (Capi na Ilha), em HTML/CSS/JS puro com Three
 - Se criar, renomear ou remover um arquivo, atualize também o `index.html` e a lista `ARQUIVOS` do `sw.js`, senão o modo offline quebra.
 - O jogo precisa rodar bem num iPhone 8: poucos objetos, sem sombras em tempo real e com pixel ratio de no máximo 1.5.
 - Não coloque anúncios nem chamadas para servidores externos. O jogo tem que funcionar offline.
-- Para testar, rode `python3 -m http.server 8000` e abra no navegador (Playwright com `--use-gl=swiftshader` funciona). `window.__capi` expõe o estado para testes, por exemplo `__capi.save.u=36; __capi.startNode(n)` libera e abre a etapa `n` (0 a 35; múltiplos de 6 menos 1 são chefes).
+- Para testar, rode `python3 -m http.server 8000` e abra no navegador (Playwright com `--use-gl=swiftshader` funciona). `window.__capi` expõe o estado para testes, por exemplo `__capi.save.u=__capi.NODES; __capi.startNode(n)` libera e abre a etapa `n` (0 a 86). A lista `ETAPAS` em `js/dados.js` diz a ilha de cada etapa e se é chefe (`ETAPAS[n].boss`). As ilhas antigas têm 6 etapas; as novas (com `v2`) têm 11.
 - Depois de mudar o jogo, rode `python3 ferramentas/gerar_arquivo_unico.py` só se o Gabriel pedir o arquivo único. A pasta `arquivo-unico/` não vai para o repositório.
 - Commits em português, curtos, dizendo o que mudou no jogo.

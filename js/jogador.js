@@ -18,15 +18,15 @@ function toHub(){
 }
 function startNode(n){
  if(n>=save.u)return;
- buildWorld(n);mode='play';hub.visible=false;lvG.visible=true;setSky(D.I,true);ui('play');
+ buildWorld(n);mode='play';hub.visible=false;lvG.visible=true;setSky(D.I,true);if(D.dark)escurecer();ui('play');
  lives=5;fruitsGot=0;cratesBroken=0;lifeAt=50;time=0;
- respawn=D.type==='front'?{x:0,y:0,z:-1}:D.type==='side'?{x:1,y:0,z:0}:D.type==='climb'?{x:0,y:0,z:0}:{x:0,y:0,z:6.5};
+ respawn=D.type==='front'||D.type==='chase'?{x:0,y:0,z:-1}:D.type==='side'?{x:1,y:0,z:0}:D.type==='climb'?{x:0,y:0,z:0}:{x:0,y:0,z:6.5};
  P.pos.set(respawn.x,respawn.y,respawn.z);P.vel.set(0,0,0);P.face=D.type==='side'?-PI/2:0;P.inv=0;P.spinT=0;P.on=true;P.gp=null;P.boost=false;
  const c=camTarget();cam.position.copy(c.p);camLook.copy(c.l);shadow.visible=true;hud();
- if(D.type==='boss')banner(D.I.boss,D.I.tip,3.8);else banner((D.isl+1)+'-'+(D.k+1)+' · '+D.I.names[D.k],TYPE_TIP[D.type],2.6);
- musicPlay(D.type==='boss'?'chefe':D.I.mus||(D.isl<3?'dia':'noite'),[0,2,-2,0,2,-2,3,-3,1][D.isl]);clearQ();
- const intro=D.k===0?'i'+D.isl:D.k===5?'b'+D.isl:null;
- if(intro&&!save.seen[intro]){save.seen[intro]=1;store();mode='msg';showMsg(D.k===5?D.I.boss:D.I.name,D.k===5?D.I.bossStory:D.I.story,'Vamos!',resume)}
+ if(D.type==='boss')banner(D.I.boss,D.I.tip,3.8);else banner((D.isl+1)+'-'+(D.k+1)+' · '+D.I.names[D.k],TYPE_TIP[D.type]+(D.dark?'. Está escuro: a lanterna ajuda!':''),2.8);
+ musicPlay(D.type==='boss'?'chefe':D.I.mus||(D.isl<3?'dia':'noite'),[0,2,-2,0,2,-2,3,-3,1,2,-2,0][D.isl]);clearQ();
+ const intro=D.boss?'b'+D.isl:D.k===0?'i'+D.isl:null;
+ if(intro&&!save.seen[intro]){save.seen[intro]=1;store();mode='msg';showMsg(D.boss?D.I.boss:D.I.name,D.boss?D.I.bossStory:D.I.story,'Vamos!',resume)}
 }
 function pause(){mode='pause';showMsg('Pausa',D.type==='boss'?D.I.tip+'.':TYPE_TIP[D.type]+'.','Continuar',resume,'Voltar para o mapa',toHub,musLabel(),()=>{$('mC').textContent=toggleMusic()})}
 function resume(){mode='play';$('msg').classList.add('hide');clearQ()}
@@ -36,7 +36,10 @@ function hurt(){
  P.pos.set(respawn.x,respawn.y,respawn.z);P.vel.set(0,0,0);P.inv=2.2;P.boost=false;
  for(const p of D.plats)if(p.cr){p.gone=false;p.ct=0;p.fall=0;p.mesh.visible=true}// pisos que caíram voltam
  if(B){for(const h of HZ)lvG.remove(h.m);HZ=[]}
+ if(D.chase){D.chase.z=respawn.z+8;D.chase.y=respawn.y;D.chase.x=respawn.x}// a pedra rolante volta para trás
 }
+// Fase escura: céu e neblina bem escuros, e a lanterna da capivara acesa.
+function escurecer(){skyTarget.setHex(0x06070e);skyCol.copy(skyTarget);scene.fog.near=4;scene.fog.far=21;hemi.intensity=.2;sunL.intensity=.1;lanterna.intensity=1.9}
 function win(){
  sfx('win');mode='msg';const n=D.n,first=n>=save.u-1,boss=D.type==='boss',I=D.I;
  save.u=Math.max(save.u,Math.min(n+2,NODES));if(n===NODES-1)save.done=1;
@@ -47,10 +50,11 @@ function win(){
  const cores=[0xff6fae,0xffc928,0x7fd3ff,0x7fe0a8];for(let k=0;k<4;k++)burst(P.pos.x,P.pos.y+1.2,P.pos.z,cores[k],9,.2);jingle();
  if(first&&n<NODES-1)cur=n+1;
  let t,p;
- if(boss&&D.isl===ISL.length-1){t='Você salvou as ilhas!';p='O Mapinguari fez as pazes com você e o folclore está em paz. Você zerou Capi na Ilha!'}
+ if(boss&&D.isl===ISL.length-1){t='Você salvou as ilhas!';p='O Lobisomem fez as pazes com você e o folclore está em paz. Você zerou Capi na Ilha!'}
+ else if(boss&&D.isl===8){t='Você venceu o Mapinguari!';p=first?'Mas olha só: mais três ilhas apareceram no mapa, com 10 fases cada! A aventura continua na '+ISL[9].name+'.':'Chefe derrotado de novo.'}
  else if(boss&&D.isl===5){t='Você venceu a Cuca!';p=first?'Mas olha só: três ilhas novas apareceram no mapa! A aventura continua na '+ISL[6].name+'.':'Chefe derrotado de novo.'}
- else if(boss){t='Você venceu '+(D.isl===2||D.isl===4||D.isl===5?'a ':'o ')+I.boss+'!';p=first?ISL[D.isl+1].name+' foi liberada no mapa.'+(D.isl===3?' Parabéns, você já passou da metade das ilhas!':''):'Chefe derrotado de novo.'}
- else{t='Fase completa!';p='Caixas '+cratesBroken+'/'+D.totalCrates+' · Mangas '+fruitsGot+'.'+(first?(D.k===4?' O chefe da ilha foi liberado!':' A próxima fase foi liberada.'):'')}
+ else if(boss){t='Você venceu '+(I.art||(D.isl===2||D.isl===4||D.isl===5?'a':'o'))+' '+I.boss+'!';p=first?ISL[D.isl+1].name+' foi liberada no mapa.'+(D.isl===3?' Parabéns, você já passou da metade das ilhas!':''):'Chefe derrotado de novo.'}
+ else{t='Fase completa!';p='Caixas '+cratesBroken+'/'+D.totalCrates+' · Mangas '+fruitsGot+'.'+(first?(ETAPAS[n+1]&&ETAPAS[n+1].boss?' O chefe da ilha foi liberado!':' A próxima fase foi liberada.'):'')}
  const st='★'.repeat(stars)+'☆'.repeat(3-stars);
  const dica=stars<3?(boss?'Perca menos vidas para ganhar 3 estrelas.':'Pegue as mangas e quebre todas as caixas para ganhar 3 estrelas.'):'Perfeito, '+nome()+'!';
  showMsg(t,st+'\n'+p+'\n'+dica,'Voltar para o mapa',toHub);

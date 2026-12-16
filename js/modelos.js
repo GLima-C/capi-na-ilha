@@ -6,6 +6,9 @@ function palm(x,y,z,s,par){
  mk(SPH,0x6b4526,x+.15*s,y+2.25*s,z,.25*s,.25*s,.25*s,par);
 }
 function deco(k,x,y,z,s,par){
+ if(k==='cacto'){mk(CYL,0x3f8a3a,x,y+1.3*s,z,.5*s,2.6*s,.5*s,par);for(const sd of [-1,1]){mk(CYL,0x3f8a3a,x+sd*.55*s,y+1.2*s,z,.22*s,.22*s,.7*s,par).rotation.z=PI/2;mk(CYL,0x3f8a3a,x+sd*.85*s,y+1.6*s,z,.35*s,.9*s,.35*s,par)}mk(SPH,0xff6fae,x,y+2.65*s,z,.3*s,.2*s,.3*s,par);return}
+ if(k==='cristal'){const cs=[0xc77dff,0x7fd3ff,0xff9ecb];for(let i=0;i<3;i++){const c=mk(CONE,ME(cs[i]),x+(i-1)*.45*s,y+.8*s*(1+i%2*.4),z+(i%2)*.3*s,.6*s,1.6*s*(1+i%2*.4),.6*s,par);c.rotation.z=(i-1)*.25}return}
+ if(k==='casinha'){mk(BOX,0xf0e8d8,x,y+1*s,z,2.2*s,2*s,1.8*s,par);const t=mk(CONE,0xb5452e,x,y+2.5*s,z,2.3*s,1*s,2.1*s,par);t.rotation.y=PI/4;mk(BOX,ME(0xffd24a),x,y+1.1*s,z+.92*s,.5*s,.6*s,.05,par);mk(BOX,0x2a7ff0,x-.6*s,y+.6*s,z+.92*s,.4*s,1*s,.05,par);return}
  if(k==='palm')palm(x,y,z,s,par);
  else if(k==='tree'){mk(CYL,0x6b4526,x,y+1.3*s,z,.45*s,2.6*s,.45*s,par);mk(SPH,0x2f7f2a,x,y+3*s,z,2.5*s,1.8*s,2.5*s,par);mk(SPH,0x3f9f3a,x+.5*s,y+3.6*s,z+.3*s,1.4*s,1.1*s,1.4*s,par)}
  else if(k==='reed'){for(let i=0;i<4;i++)mk(CYL,0x6f9f3a,x+(i-1.5)*.3*s,y+.9*s,z+(i%2)*.3*s,.08*s,1.8*s,.08*s,par);mk(CYL,0x3faa55,x+.9*s,y+.05,z+.6*s,1.3*s,.06,1.3*s,par);mk(SPH,0xff8fb0,x+.9*s,y+.18,z+.6*s,.35*s,.25*s,.35*s,par)}
@@ -65,6 +68,8 @@ document.body.classList.toggle('bia',save.ch===1);
 /* ================= inimigos e chefes (modelos) ================= */
 function eMesh(k){
  const g=new THREE.Group(),m=(G,c,x,y,z,a,b,d)=>mk(G,c,x,y,z,a,b,d,g);
+ if(k==='carcara'){m(SPH,0x6b4526,0,.35,0,.55,.5,.7);m(SPH,0xf0e8d8,0,.6,-.3,.38,.36,.36);m(CONE,0xffc928,0,.58,-.55,.12,.25,.12).rotation.x=-PI/2;g.userData.w=[m(BOX,0x4a3018,-.55,.4,0,.8,.05,.4),m(BOX,0x4a3018,.55,.4,0,.8,.05,.4)];eyes(g,.66,-.45,.1,.1);return g}
+ if(k==='gato'){m(SPH,0x3a3a4a,0,.35,0,.6,.5,.9);m(SPH,0x3a3a4a,0,.62,-.42,.48,.44,.42);for(const sd of [-1,1])m(CONE,0x3a3a4a,sd*.15,.9,-.42,.14,.25,.12);m(CYL,0x3a3a4a,0,.6,.5,.08,.6,.08).rotation.x=.6;eyes(g,.66,-.6,.13,.12);return g}
  if(k==='crab'){m(SPH,0xe8432e,0,.3,0,.95,.45,.7);m(SPH,0xe8432e,-.5,.35,-.25,.3,.24,.3);m(SPH,0xe8432e,.5,.35,-.25,.3,.24,.3);eyes(g,.62,-.18)}
  else if(k==='frog'){m(SPH,0x4fbf3a,0,.35,0,.9,.6,.8);m(SPH,0x5fcf4a,0,.6,-.2,.65,.4,.5);eyes(g,.8,-.3,.2,.2);m(BOX,0xe8432e,0,.5,-.47,.3,.05,.04)}
  else if(k==='beetle'){m(SPH,0x7b3fbf,0,.3,0,.8,.5,.9);m(SPH,0x2a1a3a,0,.32,-.45,.42,.36,.36);m(BOX,0xddddff,-.42,.55,0,.6,.04,.35);m(BOX,0xddddff,.42,.55,0,.6,.04,.35);eyes(g,.42,-.6,.12,.1)}
@@ -83,6 +88,7 @@ function eMesh(k){
  else if(k==='arara'){m(SPH,0xe8302a,0,.35,0,.5,.55,.65);m(BOX,0xffc928,0,.32,-.38,.14,.14,.2);m(BOX,0x2a5fd0,0,.3,.5,.14,.08,.6);g.userData.w=[m(BOX,0x2a5fd0,-.5,.4,0,.65,.05,.4),m(BOX,0x2a5fd0,.5,.4,0,.65,.05,.4)];eyes(g,.48,-.25,.12,.1)}
  return g;
 }
+function porco(){const g=new THREE.Group();mk(SPH,0x4a3428,0,.45,0,.7,.55,.9,g);mk(BOX,0xe89a9a,0,.45,-.48,.26,.2,.12,g);for(const sd of [-1,1]){mk(CONE,0x4a3428,sd*.16,.78,-.25,.12,.2,.08,g);mk(SPH,0x111111,sd*.12,.6,-.4,.08,.08,.08,g)}return g}
 function bossMesh(i,s){
  const g=new THREE.Group(),m=(G,c,x,y,z,a,b,d)=>mk(G,c,x,y,z,a,b,d,g),U=g.userData;
  if(i===0){// Saci-Pererê
@@ -133,6 +139,21 @@ function bossMesh(i,s){
   m(BOX,0x3a1a10,0,1.5,-.72,.9,.45,.1);for(const x of [-.25,0,.25])m(BOX,0xffffff,x,1.68,-.76,.14,.12,.05);
   U.arms=[];for(const x of [-1.05,1.05]){const a=new THREE.Group();a.position.set(x,2.3,0);g.add(a);mk(SPH,0x7a4426,0,-.6,0,.5,1.4,.5,a);mk(SPH,0x5a3018,0,-1.3,-.1,.55,.4,.55,a);U.arms.push(a)}
   mk(CYL,0x5a3018,-.5,.3,0,.5,.6,.5,g);mk(CYL,0x5a3018,.5,.3,0,.5,.6,.5,g);
+ }else if(i===9){// Caipora montada no porco-do-mato (coroa de folhas para diferenciar do Curupira)
+  m(SPH,0x3a2a22,0,.95,0,1.5,1.1,2.2);m(BOX,0xe89a9a,0,.95,-1.12,.5,.35,.15);for(const sd of [-1,1]){m(CONE,0xffffff,sd*.22,.75,-1.1,.08,.3,.08).rotation.x=PI;m(CONE,0x3a2a22,sd*.4,1.5,-.6,.25,.4,.15);m(SPH,0x111111,sd*.25,1.2,-.98,.12,.12,.12)}
+  U.legs=[];for(const [x,z] of [[-.45,-.6],[.45,-.6],[-.45,.6],[.45,.6]]){const l=new THREE.Group();l.position.set(x,.55,z);g.add(l);mk(BOX,0x2a1e18,0,-.25,0,.25,.55,.25,l);U.legs.push(l)}
+  m(CYL,0x3faa55,0,1.65,.1,.9,.4,.8);m(SPH,0x9a6a42,0,2.1,.1,.6,.75,.5);m(SPH,0x9a6a42,0,2.65,0,.6,.6,.6);eyes(g,2.7,-.27,.15,.13);
+  for(let k=0;k<7;k++){const a=k/7*TAU,c=m(CONE,k%2?0x2f9e44:0x6cc24a,Math.cos(a)*.26,3,Math.sin(a)*.26,.2,.55,.12);c.rotation.z=Math.cos(a)*.5;c.rotation.x=-Math.sin(a)*.5}
+ }else if(i===10){// Mãe-do-Ouro: senhora de vestido e cabelo dourados que vira bola de fogo
+  const body=new THREE.Group();g.add(body);U.body=body;const b=(G,c,x,y,z,a,bb,d)=>mk(G,c,x,y,z,a,bb,d,body);
+  b(CONE,ME(0xe0a800),0,1,0,1.5,2,1.5);b(SPH,0xf0c89a,0,2.25,0,.65,.7,.6);b(SPH,ME(0xffd24a),0,2.45,.15,.8,.75,.75);b(BOX,ME(0xffd24a),0,1.9,.3,.7,1,.2);eyes(body,2.3,-.28,.15,.13);
+  for(const sd of [-1,1])b(SPH,0xf0c89a,sd*.62,1.6,-.1,.22,.5,.22);
+  const ball=new THREE.Group();g.add(ball);U.ball=ball;mk(SPH,ME(0xffc928),0,1,0,2,2,2,ball);for(let k=0;k<6;k++){const a=k/6*TAU;mk(CONE,ME(k%2?0xff8a2a:0xffe066),Math.cos(a)*.7,1.6,Math.sin(a)*.7,.4,.9,.4,ball)}ball.visible=false;
+ }else if(i===11){// Lobisomem (de desenho animado: pelo cinza-azulado, olhos grandes, bermuda roxa)
+  m(SPH,0x6a6a8a,0,1.45,0,1.1,1.3,.9);m(BOX,0x6a3a9a,0,.85,0,1,.45,.8);for(const sd of [-1,1]){m(CYL,0x6a6a8a,sd*.3,.35,0,.3,.7,.3);m(SPH,0x6a6a8a,sd*.7,1.45,-.1,.3,.9,.3)}
+  const h=new THREE.Group();h.position.set(0,2.35,-.05);g.add(h);U.head=h;mk(SPH,0x6a6a8a,0,0,0,.85,.8,.8,h);mk(BOX,0x8a8aa8,0,-.12,-.45,.4,.3,.45,h);mk(SPH,0x111111,0,-.02,-.7,.15,.12,.1,h);
+  for(const sd of [-1,1]){mk(CONE,0x6a6a8a,sd*.3,.48,0,.25,.45,.15,h);mk(SPH,ME(0xffe24a),sd*.2,.12,-.33,.2,.2,.12,h);mk(SPH,0x111111,sd*.2,.12,-.39,.09,.09,.06,h)}
+  m(CONE,0x6a6a8a,0,1.1,.6,.25,.8,.25).rotation.x=1.2;
  }else{// Cuca
   m(CONE,0x5a2a7a,0,1.05,0,1.5,2.1,1.5);m(CYL,0x7a3a9a,0,1.7,0,1,.25,1);
   m(SPH,0xe8c9a8,0,2.35,0,.8,.8,.8);m(SPH,0xf0f0f0,0,2.6,.15,.9,.55,.85);m(SPH,0xf0f0f0,0,2.95,.35,.45,.45,.45);

@@ -24,10 +24,15 @@ const crateMat=canvasTex(g=>{g.fillStyle='#d4934a';g.fillRect(0,0,64,64);g.strok
  g.strokeStyle='#6b3e12';g.lineWidth=7;g.strokeRect(3,3,58,58);g.beginPath();g.moveTo(6,6);g.lineTo(58,58);g.moveTo(58,6);g.lineTo(6,58);g.stroke()});
 const bounceMat=canvasTex(g=>{g.fillStyle='#ffc928';g.fillRect(0,0,64,64);g.strokeStyle='#8a561f';g.lineWidth=7;g.strokeRect(3,3,58,58);
  g.fillStyle='#e8432e';g.beginPath();g.moveTo(32,10);g.lineTo(52,32);g.lineTo(40,32);g.lineTo(40,54);g.lineTo(24,54);g.lineTo(24,32);g.lineTo(12,32);g.closePath();g.fill()});
+// Caixa TNT (inspirada no Crash): encostou ou pulou em cima, conta 3, 2, 1 e explode.
+const tntMat=canvasTex(g=>{g.fillStyle='#d8432e';g.fillRect(0,0,64,64);g.strokeStyle='#ffc928';g.lineWidth=6;g.strokeRect(3,3,58,58);g.fillStyle='#ffe066';g.font='bold 24px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('TNT',32,33)});
+const tntNum=[null,1,2,3].map(n=>n&&canvasTex(g=>{g.fillStyle='#ff8a2a';g.fillRect(0,0,64,64);g.strokeStyle='#ffe066';g.lineWidth=6;g.strokeRect(3,3,58,58);g.fillStyle='#2b1a0e';g.font='bold 44px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),32,35)}));
 const seaMat=new THREE.MeshLambertMaterial({color:0x1e90c8});
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(700,700),seaMat);sea.rotation.x=-PI/2;scene.add(sea);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.42,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));
 shadow.rotation.x=-PI/2;scene.add(shadow);
+// Lanterna da capivara: só acende nas fases escuras.
+const lanterna=new THREE.PointLight(0xffe2a8,0,15,1.6);scene.add(lanterna);
 const skyCol=new THREE.Color(0x7fd3ff),skyTarget=new THREE.Color(0x7fd3ff);
 scene.background=skyCol;scene.fog=new THREE.Fog(0x7fd3ff,30,100);
-function setSky(I,instant){skyTarget.setHex(I.sky);if(instant)skyCol.copy(skyTarget);seaMat.color.setHex(I.sea);seaMat.emissive.setHex(I.lava===1?0x992200:I.lava===2?0x30104a:0);hemi.intensity=I.hemi;sunL.intensity=I.hemi<.7?.45:.7}
+function setSky(I,instant){scene.fog.near=30;scene.fog.far=100;lanterna.intensity=0;skyTarget.setHex(I.sky);if(instant)skyCol.copy(skyTarget);seaMat.color.setHex(I.sea);seaMat.emissive.setHex(I.lava===1?0x992200:I.lava===2?0x30104a:0);hemi.intensity=I.hemi;sunL.intensity=I.hemi<.7?.45:.7}
